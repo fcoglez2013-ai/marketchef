@@ -1,8 +1,9 @@
 (function () {
+  var VERSION_DATOS = "20261219";
   var manifest = null;
   var cachePorSuper = {};
   var catalogoCompleto = null;
-  var cargando = false;
+  var ultimaPeticion = 0;
 
   function esSelectSuper(sel) {
     if (!sel || sel.tagName !== "SELECT") return false;
@@ -16,15 +17,15 @@
 
   async function asegurarManifest() {
     if (manifest) return manifest;
-    var res = await fetch("datos_super/manifest.json?v=20261218");
+    var res = await fetch("datos_super/manifest.json?v=" + VERSION_DATOS);
     if (!res.ok) throw new Error("No se pudo leer datos_super/manifest.json");
     manifest = await res.json();
     return manifest;
   }
 
   async function manejarCambioSuper(sel) {
-    if (cargando || typeof window.__mcSetProductos !== "function") return;
-    if (!catalogoCompleto) {
+    if (typeof window.__mcSetProductos !== "function") return;
+    if (!catalogoCompleto && typeof window.__mcGetProductos === "function") {
       var actual = window.__mcGetProductos();
       if (Array.isArray(actual) && actual.length > 0) {
         catalogoCompleto = actual;
@@ -32,6 +33,7 @@
     }
     if (!catalogoCompleto) return;
 
+    var idPeticion = ++ultimaPeticion;
     var opcion = sel.options[sel.selectedIndex];
     var valor = (sel.value || "").trim();
     var etiqueta = opcion ? (opcion.textContent || "").trim() : "";
@@ -43,7 +45,6 @@
     }
 
     try {
-      cargando = true;
       var mf = await asegurarManifest();
       var clave = Object.keys(mf).find(function (k) {
         return k.toLowerCase() === valor.toLowerCase() || k.toLowerCase() === etiqueta.toLowerCase();
@@ -51,15 +52,17 @@
       if (!clave) return;
 
       if (!cachePorSuper[clave]) {
-        var res = await fetch(mf[clave].archivo + "?v=20261218");
+        var res = await fetch(mf[clave].archivo + "?v=" + VERSION_DATOS);
         if (!res.ok) return;
         cachePorSuper[clave] = await res.json();
       }
-      window.__mcSetProductos(cachePorSuper[clave]);
+      if (idPeticion === ultimaPeticion) {
+        window.__mcSetProductos(cachePorSuper[clave]);
+      }
     } catch (e) {
-      window.__mcSetProductos(catalogoCompleto);
-    } finally {
-      cargando = false;
+      if (idPeticion === ultimaPeticion) {
+        window.__mcSetProductos(catalogoCompleto);
+      }
     }
   }
 
@@ -73,8 +76,9 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", enlazarSelect);
-  document.addEventListener("click", function () {
-    setTimeout(enlazarSelect, 80);
-  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enlazarSelect);
+  } else {
+    enlazarSelect();
+  }
 })();
