@@ -1,10 +1,80 @@
 ﻿window._mrCategoriasAbiertas = window._mrCategoriasAbiertas || {};
+window._mrEditandoId = null;
 
 function _mrNotaA5(val) {
   const n = Number(val) || 0;
   if (n > 5) return Math.max(1, Math.min(5, Math.round(n / 2)));
   if (n >= 1) return Math.round(n);
   return 5;
+}
+
+function _mrNormalizarSelectNotaFormulario() {
+  const lista = typeof misRecetas !== "undefined" && Array.isArray(misRecetas)
+    ? misRecetas
+    : (Array.isArray(window.misRecetas) ? window.misRecetas : []);
+  const receta = lista.find(x => String(x.id) === String(window._mrEditandoId));
+
+  document.querySelectorAll("select").forEach(sel => {
+    const opciones = Array.from(sel.options);
+    const esNota = opciones.some(o => {
+      const t = o.textContent || "";
+      return /\/\s*(5|10)/.test(t) || /⭐|★/.test(t);
+    });
+    if (!esNota) return;
+    if (sel.closest("#contenedorMisRecetas")) return;
+
+    const opcionSel = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    const textoSel = opcionSel ? (opcionSel.textContent || "") : "";
+    const matchNum = textoSel.match(/(\d+)/);
+    const bruto = receta && receta.nota != null
+      ? receta.nota
+      : (Number(sel.value) || (matchNum ? Number(matchNum[1]) : 5));
+    const valorActual = _mrNotaA5(bruto);
+
+    sel.innerHTML = [5, 4, 3, 2, 1]
+      .map(n => `<option value="${n}">⭐ ${n}/5</option>`)
+      .join("");
+    const idx = [5, 4, 3, 2, 1].indexOf(valorActual);
+    sel.selectedIndex = idx >= 0 ? idx : 0;
+    sel.value = String(valorActual);
+    sel.style.flex = "0 0 auto";
+    sel.style.width = "auto";
+    sel.style.minWidth = "96px";
+    sel.style.fontSize = "12px";
+    sel.style.padding = "2px 4px";
+    sel.style.lineHeight = "1.2";
+
+    const inpRaciones = sel.previousElementSibling;
+    if (
+      inpRaciones &&
+      inpRaciones.tagName === "INPUT" &&
+      inpRaciones.dataset.mrPersOk !== "1"
+    ) {
+      const wrap = document.createElement("span");
+      wrap.style.cssText =
+        "display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap;";
+      inpRaciones.parentNode.insertBefore(wrap, inpRaciones);
+      wrap.appendChild(inpRaciones);
+      inpRaciones.style.width = "44px";
+      inpRaciones.style.textAlign = "center";
+      inpRaciones.style.paddingLeft = "4px";
+      inpRaciones.style.paddingRight = "4px";
+      const lbl = document.createElement("span");
+      lbl.textContent = "pers.";
+      lbl.style.cssText = "font-size:12px;color:#475569;font-weight:600;";
+      wrap.appendChild(lbl);
+      inpRaciones.dataset.mrPersOk = "1";
+    }
+  });
+
+  document.querySelectorAll("button").forEach(b => {
+    if (/^Cancelar$/i.test((b.textContent || "").trim()) && b.offsetParent !== null) {
+      b.style.backgroundColor = "#facc15";
+      b.style.borderColor = "#eab308";
+      b.style.color = "#1f2937";
+      b.style.fontWeight = "700";
+    }
+  });
 }
 
 function _mrToggleCategoria(cat) {
@@ -29,6 +99,17 @@ function _mrScrollModalArriba() {
       (_, num) => _mrNotaA5(parseFloat(num.replace(",", "."))) + "/5"
     );
   }
+}
+
+if (typeof window.abrirFormularioMiReceta === "function") {
+  const _prevAbrirForm = window._origAbrirFormularioMiReceta || window.abrirFormularioMiReceta;
+  window._origAbrirFormularioMiReceta = _prevAbrirForm;
+  window.abrirFormularioMiReceta = function (id) {
+    window._mrEditandoId = id != null ? id : null;
+    const res = _prevAbrirForm.apply(this, arguments);
+    [0, 50, 150, 300].forEach(ms => setTimeout(_mrNormalizarSelectNotaFormulario, ms));
+    return res;
+  };
 }
 
 if (typeof window.abrirModalReceta === "function" && !window._origAbrirModalReceta) {
@@ -68,6 +149,7 @@ function renderizarMisRecetas() {
 
   if (_mrFormularioAbierto()) {
     cont.style.display = "none";
+    _mrNormalizarSelectNotaFormulario();
     return;
   }
 
@@ -127,5 +209,8 @@ document.addEventListener("click", function (ev) {
     setTimeout(renderizarMisRecetas, 30);
     return;
   }
-  setTimeout(renderizarMisRecetas, 40);
+  setTimeout(function () {
+    _mrNormalizarSelectNotaFormulario();
+    renderizarMisRecetas();
+  }, 40);
 });

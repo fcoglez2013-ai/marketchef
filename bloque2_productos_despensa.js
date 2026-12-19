@@ -162,3 +162,102 @@
   obs = new MutationObserver(function () { if (!mutando) { clearTimeout(timer); timer = setTimeout(ejecutar, 250); } });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ejecutar); else ejecutar();
 })();
+
+(function () {
+  var nombresPestanas = [
+    "recetas",
+    "productos",
+    "mis recetas",
+    "mis carritos",
+    "despensa",
+    "ayuda"
+  ];
+  var ultimaPestana = null;
+
+  function esBotonPestana(el) {
+    if (!el || el.tagName !== "BUTTON") return false;
+    var texto = (el.textContent || "").replace(/\d+/g, "").trim().toLowerCase();
+    return nombresPestanas.indexOf(texto) !== -1;
+  }
+
+  function detectarPestanaActiva() {
+    if (ultimaPestana && document.body.contains(ultimaPestana)) {
+      return ultimaPestana;
+    }
+    var botones = Array.from(document.querySelectorAll("button")).filter(esBotonPestana);
+    var activa = botones.find(function (b) {
+      var bg = getComputedStyle(b).backgroundColor || "";
+      return (
+        b.getAttribute("aria-selected") === "true" ||
+        b.classList.contains("active") ||
+        (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)" && bg !== "rgb(241, 245, 249)")
+      );
+    });
+    return activa || botones[0] || null;
+  }
+
+  document.addEventListener(
+    "click",
+    function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (btn && btn.id !== "mcBtnIrArriba" && esBotonPestana(btn)) {
+        ultimaPestana = btn;
+      }
+    },
+    true
+  );
+
+  function insertarBotonIrArriba() {
+    if (document.getElementById("mcBtnIrArriba")) return true;
+
+    var btnVer = Array.from(document.querySelectorAll("button")).find(function (b) {
+      var texto = (b.textContent || "").trim();
+      var fila = b.parentElement;
+      return (
+        /ver$/i.test(texto) &&
+        fila &&
+        /carrito activo/i.test(fila.textContent || "")
+      );
+    });
+    if (!btnVer || !btnVer.parentElement) return false;
+
+    var fila = btnVer.parentElement;
+    var btn = document.createElement("button");
+    btn.id = "mcBtnIrArriba";
+    btn.type = "button";
+    btn.textContent = "↑ Ir arriba";
+    btn.title = "Volver a la pestaña activa";
+    btn.style.cssText =
+      "margin-left:12px;padding:6px 12px;border-radius:8px;border:none;" +
+      "background:#1d4ed8;color:#ffffff;font-weight:600;font-size:13px;cursor:pointer;" +
+      "white-space:nowrap;align-self:center;flex-shrink:0;";
+
+    btn.addEventListener("click", function () {
+      var destino = detectarPestanaActiva();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(function () {
+        if (!destino) return;
+        if (!destino.hasAttribute("tabindex")) {
+          destino.setAttribute("tabindex", "-1");
+        }
+        destino.focus({ preventScroll: true });
+        var sombraPrev = destino.style.boxShadow;
+        destino.style.boxShadow = "0 0 0 3px #2563eb";
+        setTimeout(function () {
+          destino.style.boxShadow = sombraPrev;
+        }, 1000);
+      }, 350);
+    });
+
+    fila.appendChild(btn);
+    return true;
+  }
+
+  var intentos = 0;
+  var reloj = setInterval(function () {
+    intentos++;
+    if (insertarBotonIrArriba() || intentos >= 20) {
+      clearInterval(reloj);
+    }
+  }, 250);
+})();
