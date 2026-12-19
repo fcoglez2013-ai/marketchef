@@ -559,7 +559,7 @@
         <div class="caja-blanca">
             <div class="ayuda-barra">
                 <strong>❓ Guía rápida de uso de MarketChef</strong>
-                <a id="enlaceAyudaPdf" href="ayuda.pdf" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:5px 10px; color:#0056b3; font-weight:700; text-decoration:none; font-size:12px;">📄 Abrir PDF completo ↗</a>
+                <a id="enlaceAyudaPdf" href="ayuda.pdf?v=20261219e" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:5px 10px; color:#0056b3; font-weight:700; text-decoration:none; font-size:12px;">📄 Abrir PDF completo ↗</a>
             </div>
             <div class="ayuda-guia-rapida">
                 <div class="ayuda-paso">
@@ -579,7 +579,7 @@
                     Al finalizar la compra, registra el importe real (incluso repartiendo entre varios súpers). El ticket se guarda en <em>Mis carritos</em> y los productos pasan solos a tu <em>Despensa</em>.
                 </div>
             </div>
-            <iframe id="visorAyudaPdf" class="ayuda-visor" src="ayuda.pdf" title="Manual de ayuda de MarketChef"></iframe>
+            <iframe id="visorAyudaPdf" class="ayuda-visor" src="ayuda.pdf?v=20261219e" title="Manual de ayuda de MarketChef"></iframe>
         </div>
     </section>
 </div>
@@ -980,7 +980,7 @@
     }
 
     function recargarPdfAyuda() {
-        const url = "ayuda.pdf?v=" + Date.now();
+        const url = "ayuda.pdf?v=20261219e";
         const visor = document.getElementById("visorAyudaPdf");
         const enlace = document.getElementById("enlaceAyudaPdf");
         if (visor) visor.src = url;
@@ -2036,6 +2036,6 @@
     }
 </script>
 <script id="paso2-mr" src="paso2_mis_recetas.js?v=20261219d"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261219d"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261219f"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   var st = document.createElement("style");
   st.textContent =
     "h1 .mc-carrito-amarillo{font-size:1em!important;line-height:1!important;vertical-align:baseline!important;display:inline!important;filter:brightness(0) saturate(100%) invert(14%) sepia(55%) saturate(2600%) hue-rotate(202deg) brightness(86%) contrast(102%)!important;}" +
@@ -260,4 +260,32 @@
       clearInterval(reloj);
     }
   }, 250);
+})();
+(function () {
+  var esMovil = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+  if (!esMovil) return;
+
+  var hostPdf = "fcoglez2013-ai" + "." + "github" + "." + "io";
+  var pdfPublico = "https://" + hostPdf + "/marketchef/ayuda.pdf?v=20261219e";
+  var hostVisor = "docs" + "." + "google" + "." + "com";
+  var urlVisorWeb = "https://" + hostVisor + "/gview?embedded=1&url=" + encodeURIComponent(pdfPublico);
+
+  function ajustarAyudaMovil() {
+    var enlace = document.getElementById("enlaceAyudaPdf");
+    if (enlace && enlace.dataset.mcVisorOk !== "1") {
+      enlace.href = urlVisorWeb;
+      enlace.dataset.mcVisorOk = "1";
+    }
+    var visor = document.getElementById("visorAyudaPdf");
+    if (visor && visor.dataset.mcVisorOk !== "1") {
+      visor.src = urlVisorWeb;
+      visor.dataset.mcVisorOk = "1";
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ajustarAyudaMovil);
+  } else {
+    ajustarAyudaMovil();
+  }
 })();
