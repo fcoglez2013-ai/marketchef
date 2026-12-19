@@ -559,7 +559,7 @@
         <div class="caja-blanca">
             <div class="ayuda-barra">
                 <strong>❓ Guía rápida de uso de MarketChef</strong>
-                <a id="enlaceAyudaPdf" href="ayuda.pdf?v=20261219e" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:5px 10px; color:#0056b3; font-weight:700; text-decoration:none; font-size:12px;">📄 Abrir PDF completo ↗</a>
+                <a id="enlaceAyudaPdf" href="#ayuda" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:5px 10px; color:#0056b3; font-weight:700; text-decoration:none; font-size:12px;">📄 Abrir PDF completo ↗</a>
             </div>
             <div class="ayuda-guia-rapida">
                 <div class="ayuda-paso">
@@ -980,7 +980,7 @@
     }
 
     function recargarPdfAyuda() {
-        const url = "ayuda.pdf?v=20261219e";
+        const url = "about:blank";
         const visor = document.getElementById("visorAyudaPdf");
         const enlace = document.getElementById("enlaceAyudaPdf");
         if (visor) visor.src = url;
@@ -2037,5 +2037,69 @@
 </script>
 <script id="paso2-mr" src="paso2_mis_recetas.js?v=20261219d"></script>
 <script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261219f"></script>
+<div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
+  <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <strong style="font-size:16px;color:#0f172a;">Manual de ayuda de MarketChef</strong>
+      <button type="button" onclick="document.getElementById('modalAyudaTexto').style.display='none'" style="background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;">Cerrar</button>
+    </div>
+    <div style="white-space:pre-wrap;font-size:14px;line-height:1.5;color:#1e293b;">Guía de uso de la aplicación MarketChef.  
+ 
+ 
+1. AÑADE PRIMERO LO QUE YA TIENES EN CASA EN DESPENSA. 
+1. Entra en la pestaña Despensa y escribe el nombre del producto junto con su cantidad y unidad. 
+2. En el desplegable verde (Selecciona tipo), elige si es Perecedero, Congelado o Resto. 
+3. En el desplegable gris (Selecciona ticket o casa), elige En casa si ya lo tenías guardado en tu 
+vivienda o Ticket de  compra si procede de una compra reciente. 
+4. Guarda el producto. Registrar primero tu despensa evita comprar cosas repetidas porque la 
+aplicación detecta lo que ya tienes disponible. 
+5. Para localizar un artículo concreto, escribe en Filtrar despensa. Al pulsar la X (o vaciar el 
+campo), se limpia la búsqueda y las categorías vuelven a plegarse. 
+ 
+2. SELECCIONA RECETAS Y GUÁRDALAS EN MIS RECETAS 
+1. Entra en la pestaña Recetas y usa el buscador para encontrar platos por nombre o ingrediente. 
+2. Pulsa sobre cualquier línea del listado para abrir la receta desde el principio y revisar 
+ingredientes (verás marcados los que ya están en tu Despensa) y pasos de preparación. 
+3. Si te interesa guardarla para tenerla siempre a mano, pulsa Añadir a favorita (botón amarillo). 
+4. Si vas a prepararla y te faltan ingredientes, pulsa Añadir ingredientes a carrito dentro de la 
+receta. Cuando termines de consultarla, pulsa Cerrar. 
+5. En la pestaña Mis recetas encontrarás tus platos agrupados por categoría con el número de 
+recetas de cada una. Pulsa sobre una categoría para desplegar sus líneas y sobre el título de una 
+receta para abrirla. 
+6. En cada fila de Mis recetas tienes, de izquierda a derecha: 
+a. Lápiz (✏ ): editar la receta. Mientras editas, el resto del listado se oculta para trabajar 
+con comodidad; guarda o cancela al terminar. 
+b. Papelera (  ): eliminar la receta. 
+c. Olla ( ): cocinar la receta. Al pulsarla aparece un aviso de confirmación (Aceptar o 
+Cancelar); si aceptas, descuenta los ingredientes disponibles de tu Despensa. 
+d. Estrella (⭐): puntuar la receta de 1/5 a 5/5. 
+7. Si estás dentro de una categoría o editando y pulsas de nuevo la pestaña superior Mis recetas, 
+vuelves directamente a la vista inicial de esa sección. 
+ 
+3. SELECCIONA PRODUCTOS Y COMPARA SUPERMERCADOS 
+1. Entra en la pestaña Productos para buscar artículos concretos y añadirlos al carrito. 
+2. Usa el desplegable verde para filtrar por supermercado y el desplegable gris para cambiar el 
+orden de los resultados (por defecto, precio, etc.) y comparar opciones entre cadenas. 
+3. Añade al carrito los productos que necesites completar además de los que ya enviaste desde 
+las recetas. 
+ 
+4. REVISA EL CARRITO Y CIERRA EL CICLO AL COMPRAR 
+- Abre el panel Carrito activo, se encuentra abajo, para revisar los artículos acumulados, comparar 
+el coste entre supermercados, copiar la lista o vaciar el carrito si empiezas una compra nueva. 
+- Después de hacer la compra, registra los artículos nuevos en Despensa indicando su tipo 
+(Perecedero, Congelado o Resto) y seleccionando Ticket compra como origen para mantener el 
+inventario al día.</div>
+  </div>
+</div>
+<script>
+document.addEventListener("click", function (ev) {
+  var a = ev.target && ev.target.closest ? ev.target.closest("#enlaceAyudaPdf") : null;
+  if (!a) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  var m = document.getElementById("modalAyudaTexto");
+  if (m) m.style.display = "block";
+}, true);
+</script>
 </body>
 </html>
