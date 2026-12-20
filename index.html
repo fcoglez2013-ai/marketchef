@@ -324,7 +324,7 @@
         .panel-cesta.abierto { display: flex; }
         @media (max-width: 600px) {
             .panel-cesta {
-                top: auto; bottom: 0; left: 0; width: 100%; height: auto; max-height: 55vh;
+                top: var(--mc-top-cesta, 132px); bottom: 0; left: 0; width: 100%; height: auto; max-height: none;
                 border-top: 2px solid #0056b3; border-radius: 16px 16px 0 0;
                 box-shadow: 0 -6px 24px rgba(0,0,0,0.25);
             }
@@ -396,6 +396,75 @@
             overflow: hidden; text-overflow: ellipsis;
         }
 
+</style>
+<!-- MC_EDITOR_LIMPIO_CSS -->
+<style>
+  form:has(textarea ~ textarea),
+  div:has(> textarea):has(> textarea ~ textarea) {
+    position: fixed !important;
+    top: 126px !important;
+    left: 4px !important;
+    right: 4px !important;
+    bottom: 68px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    gap: 6px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
+    z-index: 9600 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  form:has(textarea ~ textarea) input,
+  div:has(> textarea):has(> textarea ~ textarea) input {
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  form:has(textarea ~ textarea) textarea:nth-of-type(1),
+  div:has(> textarea):has(> textarea ~ textarea) > textarea:nth-of-type(1) {
+    flex: 1 1 0% !important;
+    min-height: 110px !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+  form:has(textarea ~ textarea) textarea:nth-of-type(2),
+  div:has(> textarea):has(> textarea ~ textarea) > textarea:nth-of-type(2) {
+    flex: 2 1 0% !important;
+    min-height: 190px !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+  form:has(textarea ~ textarea) div:has(> button ~ button),
+  div:has(> textarea):has(> textarea ~ textarea) > div:has(> button ~ button) {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  form:has(textarea ~ textarea) div:has(> button ~ button) > button,
+  div:has(> textarea):has(> textarea ~ textarea) > div:has(> button ~ button) > button {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
 </style>
 </head>
 <body>
@@ -514,7 +583,7 @@
     <section id="tab-despensa" class="seccion-tab">
         <div class="caja-blanca">
             <h2 style="font-size:17px; margin-bottom:6px;">🥫 Añadir producto a mi despensa</h2>
-            <p style="font-size:13px; color:#555; margin-bottom:12px;">Elige zona y si ya estaba en casa o es regalo (0 €) o si quieres registrarlo como compra en ticket.</p>
+            <p style="font-size:13px; color:#555; margin-bottom:12px;">Selecciona tipo y ticket o casa previamente.</p>
             <form id="formDespensa" class="controles" style="margin-bottom:0;">
                 <div class="fila-opciones-despensa">
                     <select id="despensaZona" aria-label="Zona de conservación">
@@ -546,7 +615,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
                 <h3 style="font-size:16px;">📦 Inventario actual en casa (<span id="totalItemsDespensa">0</span>)</h3>
                 <div class="buscador-box" style="max-width:240px;">
-                    <input type="text" id="buscadorDespensa" class="input-busqueda-destacado" placeholder="Filtrar despensa..." style="padding:7px 32px 7px 10px; font-size:13px;">
+                    <input type="text" id="buscadorDespensa" class="input-busqueda-destacado" placeholder="Buscar en despensa..." style="padding:7px 32px 7px 10px; font-size:13px;">
                     <button type="button" class="btn-clear-search" onclick="limpiarInputManteniendoResultados('buscadorDespensa')" title="Limpiar texto" aria-label="Limpiar búsqueda despensa" style="font-size:15px;">✕</button>
                 </div>
             </div>
@@ -558,7 +627,7 @@
         <div class="caja-blanca">
             <div class="ayuda-barra">
                 <strong>❓ Guía rápida de uso de MarketChef</strong>
-                <a id="enlaceAyudaPdf" href="#ayuda" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:5px 10px; color:#0056b3; font-weight:700; text-decoration:none; font-size:12px;">📄 Abrir PDF completo ↗</a>
+                <a id="enlaceAyudaPdf" href="#ayuda" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; border:1px solid #93c5fd; border-radius:6px; padding:5px 10px; color:#0056b3; font-weight:700; text-decoration:none; font-size:12px;">📄 Abrir ayuda completa ↗</a>
             </div>
             <div class="ayuda-guia-rapida">
                 <div class="ayuda-paso">
@@ -672,6 +741,60 @@
     </div>
 </div>
 <script>
+    window.__mcAlertInstalado = true;
+    (function () {
+        const cola = [];
+        let abierto = false;
+
+        function asegurarModal() {
+            let bg = document.getElementById("mcModalAviso");
+            if (bg) return bg;
+            bg = document.createElement("div");
+            bg.id = "mcModalAviso";
+            bg.style.cssText =
+                "display:none;position:fixed;inset:0;z-index:20000;" +
+                "background:rgba(15,23,42,0.55);align-items:center;justify-content:center;padding:16px;";
+            bg.innerHTML =
+                '<div style="background:#ffffff;border-radius:16px;max-width:360px;width:100%;padding:20px;' +
+                'box-shadow:0 12px 32px rgba(0,0,0,0.28);font-family:system-ui,-apple-system,sans-serif;">' +
+                '<div style="font-size:16px;font-weight:800;color:#0056b3;margin-bottom:10px;">MarketChef</div>' +
+                '<div id="mcModalAvisoTexto" style="font-size:14.5px;line-height:1.45;color:#1e293b;white-space:pre-line;margin-bottom:18px;"></div>' +
+                '<div style="text-align:right;">' +
+                '<button id="mcModalAvisoBtn" type="button" style="background:#0056b3;color:#ffffff;border:none;' +
+                'border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;">Aceptar</button>' +
+                '</div></div>';
+            document.body.appendChild(bg);
+            bg.querySelector("#mcModalAvisoBtn").addEventListener("click", cerrar);
+            bg.addEventListener("click", function (ev) { if (ev.target === bg) cerrar(); });
+            return bg;
+        }
+
+        function mostrarSiguiente() {
+            if (abierto || cola.length === 0) return;
+            if (!document.body) {
+                document.addEventListener("DOMContentLoaded", mostrarSiguiente, { once: true });
+                return;
+            }
+            abierto = true;
+            const bg = asegurarModal();
+            bg.querySelector("#mcModalAvisoTexto").textContent = cola.shift();
+            bg.style.display = "flex";
+            bg.querySelector("#mcModalAvisoBtn").focus();
+        }
+
+        function cerrar() {
+            const bg = document.getElementById("mcModalAviso");
+            if (bg) bg.style.display = "none";
+            abierto = false;
+            mostrarSiguiente();
+        }
+
+        window.alert = function (mensaje) {
+            cola.push(String(mensaje == null ? "" : mensaje));
+            mostrarSiguiente();
+        };
+    })();
+
     let productos = [];
     window.__mcSetProductos = function (lista) { productos = lista; if (typeof renderizar === 'function') renderizar(); };
     window.__mcGetProductos = function () { return productos; };
@@ -972,7 +1095,13 @@
         input.focus();
     }
 
+    function ajustarTopPanelCesta() {
+        const nav = document.querySelector(".tabs-nav");
+        const topPx = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 132;
+        document.documentElement.style.setProperty("--mc-top-cesta", Math.max(0, topPx) + "px");
+    }
     function abrirPanelCesta() {
+        ajustarTopPanelCesta();
         actualizarCestaUI();
         document.getElementById("panelCesta").classList.add("abierto");
     }
@@ -2049,8 +2178,8 @@
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261220d"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261220f"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261220restaurado"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261220bf"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">

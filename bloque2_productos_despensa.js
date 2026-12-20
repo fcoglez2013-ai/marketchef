@@ -64,7 +64,7 @@
     }
   }
   function configurarFiltroDespensa() {
-    var inp = Array.from(document.querySelectorAll("input")).find(function (i) { return /filtrar despensa/i.test(i.placeholder || ""); });
+    var inp = Array.from(document.querySelectorAll("input")).find(function (i) { return /filtrar despensa|buscar en despensa/i.test(i.placeholder || ""); });
     if (!inp || inp.dataset.b2Filtro === "1") return;
     var limpiando = false;
     function recargar(conFoco) {
@@ -122,7 +122,7 @@
     if (typeof window.renderizarDespensa === "function" && !window.renderizarDespensa._envuelta) {
       var orig = window.renderizarDespensa;
       var nueva = function () {
-        var inp = Array.from(document.querySelectorAll("input")).find(function (i) { return /filtrar despensa/i.test(i.placeholder || ""); });
+        var inp = Array.from(document.querySelectorAll("input")).find(function (i) { return /filtrar despensa|buscar en despensa/i.test(i.placeholder || ""); });
         var actual = inp ? (inp.value || "").trim() : "";
         if (ultimoValor.length > 0 && actual === "") {
           document.querySelectorAll("details[open]").forEach(function (d) { d.open = false; });
