@@ -442,8 +442,7 @@
                     <option value="TODOS">Todos los súper</option>
                 </select>
                 <select id="ordenPrecio" aria-label="Orden">
-                    <option value="DEFECTO">Orden defecto</option>
-                    <option value="ASC">Precio envase: menor a mayor</option>
+                    <option value="ASC" selected>Precio: menor a mayor</option>
                     <option value="DESC">Precio envase: mayor a menor</option>
                     <option value="UNIT_ASC">Precio/kg o L: menor a mayor</option>
                 </select>
@@ -519,9 +518,9 @@
             <form id="formDespensa" class="controles" style="margin-bottom:0;">
                 <div class="fila-opciones-despensa">
                     <select id="despensaZona" aria-label="Zona de conservación">
-                        <option value="perecedero">🥬 Perecedero</option>
+                        <option value="perecedero">🥬 Fresco</option>
                         <option value="congelado">🧊 Congelado</option>
-                        <option value="resto">🥫 Resto</option>
+                        <option value="resto">🥫 Despensa</option>
                     </select>
                     <select id="despensaOrigen" aria-label="Origen del producto">
                         <option value="casa">🎁 Regalo / casa</option>
@@ -564,7 +563,7 @@
             <div class="ayuda-guia-rapida">
                 <div class="ayuda-paso">
                     <strong>1. 🥫 Registra tu Despensa</strong><br>
-                    Añade lo que ya tienes en casa en <em>Perecederos</em>, <em>Congelados</em> o <em>Resto</em>. Al añadir una receta al carrito, MarketChef descontará automáticamente lo que ya tienes.
+                    Añade lo que ya tienes en casa en <em>Frescos</em>, <em>Congelados</em> o <em>Despensa</em>. Al añadir una receta al carrito, MarketChef descontará automáticamente lo que ya tienes.
                 </div>
                 <div class="ayuda-paso">
                     <strong>2. 🍲 Elige Recetas o <svg width='14' height='14' viewBox='0 0 24 24' style='vertical-align:-2px;margin-right:3px;flex-shrink:0;'><rect x='3' y='2' width='13' height='19' rx='2' fill='#ffffff' stroke='#1e293b' stroke-width='1.8'/><line x1='6' y1='7' x2='13' y2='7' stroke='#64748b' stroke-width='1.5' stroke-linecap='round'/><line x1='6' y1='11' x2='11' y2='11' stroke='#64748b' stroke-width='1.5' stroke-linecap='round'/><path d='M19.5 6.5 L22 9 L14 17 L10.5 18 L11.5 14.5 Z' fill='#0f172a' stroke='#000000' stroke-width='1.2' stroke-linejoin='round'/></svg> Mis recetas</strong><br>
@@ -579,7 +578,7 @@
                     Al finalizar la compra, registra el importe real (incluso repartiendo entre varios súpers). El ticket se guarda en <em>Mis carritos</em> y los productos pasan solos a tu <em>Despensa</em>.
                 </div>
             </div>
-            <iframe id="visorAyudaPdf" class="ayuda-visor" src="ayuda.pdf?v=20261219e" title="Manual de ayuda de MarketChef"></iframe>
+            <iframe id="visorAyudaPdf" class="ayuda-visor" src="ayuda.pdf?v=20261220e" title="Manual de ayuda de MarketChef"></iframe>
         </div>
     </section>
 </div>
@@ -711,9 +710,9 @@
     };
 
     const zonasDespensaInfo = {
-        perecedero: { titulo: "🥬 Perecederos", icono: "🥬" },
+        perecedero: { titulo: "🥬 Frescos", icono: "🥬" },
         congelado: { titulo: "🧊 Congelados", icono: "🧊" },
-        resto: { titulo: "🥫 Resto", icono: "🥫" }
+        resto: { titulo: "🥫 Despensa", icono: "🥫" }
     };
 
     const palabrasVacias = new Set(["de", "del", "la", "el", "los", "las", "en", "con", "sin", "y", "a", "al", "para", "pack", "brik", "botella", "lata", "caja", "bolsa", "count", "tablespoon", "teaspoon"]);
@@ -736,7 +735,10 @@
         "maiz": ["maices"],
         "maices": ["maiz"],
         "lapiz": ["lapices"],
-        "lapices": ["lapiz"]
+        "lapices": ["lapiz"],
+        "entrecot": ["entrecote", "entrecotte"],
+        "entrecote": ["entrecot", "entrecotte"],
+        "entrecotte": ["entrecot", "entrecote"]
     };
 
     function normalizar(texto) {
@@ -825,17 +827,17 @@
         if (zonaActual === "perecedero") {
             return `
                 <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'congelado')">🧊 Congelado</button>
-                <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'resto')">🥫 Resto</button>
+                <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'resto')">🥫 Despensa</button>
             `;
         }
         if (zonaActual === "congelado") {
             return `
-                <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'perecedero')">🥬 Perecedero</button>
-                <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'resto')">🥫 Resto</button>
+                <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'perecedero')">🥬 Fresco</button>
+                <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'resto')">🥫 Despensa</button>
             `;
         }
         return `
-            <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'perecedero')">🥬 Perecedero</button>
+            <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'perecedero')">🥬 Fresco</button>
             <button type="button" class="btn-zona-swap" onclick="moverZonaDespensa(${idx}, 'congelado')">🧊 Congelado</button>
         `;
     }
@@ -1007,7 +1009,7 @@
     async function cargarPrimerJsonValido(rutas) {
         for (const ruta of rutas) {
             try {
-                const res = await fetch(ruta + "?v=20261219");
+                const res = await fetch(ruta + "?v=20261220");
                 if (res.ok) return await res.json();
             } catch (e) {}
         }
@@ -1475,6 +1477,23 @@
         guardarCesta();
     }
 
+    window.__mcIndiceSuper = null;
+    window.__mcIndiceLen = -1;
+    function obtenerProductosDeSuper(supermercado) {
+        if (!window.__mcIndiceSuper || window.__mcIndiceLen !== productos.length) {
+            const mapa = {};
+            for (let i = 0; i < productos.length; i++) {
+                const p = productos[i];
+                if (!p || !p.precio || p.precio <= 0 || !p.supermercado) continue;
+                if (p._normBusq === undefined) p._normBusq = normTextoBusqueda(p.producto);
+                (mapa[p.supermercado] || (mapa[p.supermercado] = [])).push(p);
+            }
+            window.__mcIndiceSuper = mapa;
+            window.__mcIndiceLen = productos.length;
+        }
+        return window.__mcIndiceSuper[supermercado] || [];
+    }
+
     function buscarProductoEnSuper(itemCesta, supermercado) {
         if (itemCesta.supermercado === supermercado && itemCesta.precio > 0) {
             return { producto: itemCesta.nombre, precio: itemCesta.precio };
@@ -1482,17 +1501,10 @@
         const claves = obtenerPalabrasClave(itemCesta.nombre).slice(0, 2);
         if (claves.length === 0) return null;
 
-        let candidatos = productos.filter(p => {
-            if (p.supermercado !== supermercado || !p.precio || p.precio <= 0) return false;
-            const norm = normTextoBusqueda(p.producto);
-            return claves.every(c => contienePalabraCompleta(norm, c));
-        });
+        const listaSup = obtenerProductosDeSuper(supermercado);
+        let candidatos = listaSup.filter(p => claves.every(c => contienePalabraCompleta(p._normBusq, c)));
         if (candidatos.length === 0 && claves.length > 1) {
-            candidatos = productos.filter(p => {
-                if (p.supermercado !== supermercado || !p.precio || p.precio <= 0) return false;
-                if (itemCesta.seccion && p.seccion !== itemCesta.seccion) return false;
-                return contienePalabraCompleta(normTextoBusqueda(p.producto), claves[0]);
-            });
+            candidatos = listaSup.filter(p => (!itemCesta.seccion || p.seccion === itemCesta.seccion) && contienePalabraCompleta(p._normBusq, claves[0]));
         }
         if (candidatos.length === 0) return null;
         candidatos.sort((a, b) => a.precio - b.precio);
@@ -1620,6 +1632,8 @@
     }
 
     function construirHtmlComparativa() {
+        const panelAbierto = document.getElementById("panelCesta")?.classList.contains("abierto");
+        if (!panelAbierto && ultimaComparativaSupers.length > 0) return "";
         if (cesta.length === 0) {
             ultimaComparativaSupers = [];
             return "<p style='color:#64748b; font-size:13px;'>Añade artículos para ver el comparador de supermercados.</p>";
@@ -2035,8 +2049,8 @@
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261219d"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261219f"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261220d"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261220f"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
@@ -2048,7 +2062,7 @@
  
 1. AÑADE PRIMERO LO QUE YA TIENES EN CASA EN DESPENSA. 
 1. Entra en la pestaña Despensa y escribe el nombre del producto junto con su cantidad y unidad. 
-2. En el desplegable verde (Selecciona tipo), elige si es Perecedero, Congelado o Resto. 
+2. En el desplegable verde (Selecciona tipo), elige si es Fresco, Congelado o Despensa. 
 3. En el desplegable gris (Selecciona ticket o casa), elige En casa si ya lo tenías guardado en tu 
 vivienda o Ticket de  compra si procede de una compra reciente. 
 4. Guarda el producto. Registrar primero tu despensa evita comprar cosas repetidas porque la 
@@ -2087,7 +2101,7 @@ las recetas.
 - Abre el panel Carrito activo, se encuentra abajo, para revisar los artículos acumulados, comparar 
 el coste entre supermercados, copiar la lista o vaciar el carrito si empiezas una compra nueva. 
 - Después de hacer la compra, registra los artículos nuevos en Despensa indicando su tipo 
-(Perecedero, Congelado o Resto) y seleccionando Ticket compra como origen para mantener el 
+(Fresco, Congelado o Despensa) y seleccionando Ticket compra como origen para mantener el 
 inventario al día.</div>
   </div>
 </div>

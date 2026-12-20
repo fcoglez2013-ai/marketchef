@@ -26,7 +26,7 @@
     var selTipo = null, selOrigen = null;
     document.querySelectorAll("select").forEach(function (sel) {
       var t = Array.from(sel.options).map(function (o) { return (o.textContent || "").trim().toLowerCase(); });
-      if (sel.dataset.b2Tipo === "1" || (t.some(function (x) { return x.includes("perecedero"); }) && t.some(function (x) { return x.includes("congelado"); }) && t.some(function (x) { return x.includes("resto"); }))) {
+      if (sel.dataset.b2Tipo === "1" || (t.some(function (x) { return (x.includes("perecedero") || x.includes("fresco")); }) && t.some(function (x) { return x.includes("congelado"); }) && t.some(function (x) { return (x.includes("resto") || x.includes("despensa")); }))) {
         selTipo = sel;
         if (sel.dataset.b2Tipo !== "1") {
           sel.style.cssText += ";background-color:#dcfce7;border-color:#86efac;color:#14532d;font-weight:600;";
@@ -57,7 +57,7 @@
     var btn = Array.from(document.querySelectorAll("button")).find(function (b) { return /Guardar despensa|Añadir.*despensa/i.test((b.textContent || "").trim()); });
     if (btn && btn.dataset.b2Val !== "1") {
       btn.addEventListener("click", function (ev) {
-        if (selTipo && !selTipo.value) { ev.preventDefault(); ev.stopImmediatePropagation(); alert("Selecciona tipo: Perecedero, Congelado o Resto."); selTipo.focus(); return; }
+        if (selTipo && !selTipo.value) { ev.preventDefault(); ev.stopImmediatePropagation(); alert("Selecciona tipo: Fresco, Congelado o Despensa."); selTipo.focus(); return; }
         if (selOrigen && !selOrigen.value) { ev.preventDefault(); ev.stopImmediatePropagation(); alert("Selecciona ticket o casa: En casa o Ticket compra."); selOrigen.focus(); }
       }, true);
       btn.dataset.b2Val = "1";
