@@ -22,6 +22,11 @@ function _mrNormalizarSelectNotaFormulario() {
     });
     if (!esNota) return;
     if (sel.closest("#contenedorMisRecetas")) return;
+    const idEdit = String(window._mrEditandoId || "NUEVA");
+    if (sel.dataset.mrNotaListaId === idEdit && sel.options.length === 5 && sel.options[0].value === "5") {
+      return;
+    }
+    sel.dataset.mrNotaListaId = idEdit;
 
     const opcionSel = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
     const textoSel = opcionSel ? (opcionSel.textContent || "") : "";
@@ -172,9 +177,9 @@ function renderizarMisRecetas() {
     grupos[cat].push(r);
   });
 
-  const categorias = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "es"));
+  const categorias = Object.keys(grupos).sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
   cont.innerHTML = categorias.map(cat => {
-    const lista = [...grupos[cat]].sort((a, b) => _mrNotaA5(b.nota) - _mrNotaA5(a.nota));
+    const lista = [...grupos[cat]].sort((a, b) => (a.titulo || "").localeCompare(b.titulo || "", "es", { sensitivity: "base" }));
     const abiertaCat = !!window._mrCategoriasAbiertas[cat];
     const filas = abiertaCat ? lista.map(r => {
       const nota5 = _mrNotaA5(r.nota);

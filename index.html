@@ -399,71 +399,29 @@
 </style>
 <!-- MC_EDITOR_LIMPIO_CSS -->
 <style>
-  form:has(textarea ~ textarea),
-  div:has(> textarea):has(> textarea ~ textarea) {
-    position: fixed !important;
-    top: 126px !important;
-    left: 4px !important;
-    right: 4px !important;
-    bottom: 68px !important;
-    width: auto !important;
-    max-width: none !important;
-    height: auto !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 8px !important;
-    gap: 6px !important;
+  #boxFormMiReceta {
     background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 12px !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
-    z-index: 9600 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
     box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 16px !important;
   }
-  form:has(textarea ~ textarea) input,
-  div:has(> textarea):has(> textarea ~ textarea) input {
-    flex: 0 0 36px !important;
+  #boxFormMiReceta #miRecetaTitulo {
     height: 36px !important;
-    min-height: 36px !important;
-    max-height: 36px !important;
-    padding: 4px 10px !important;
-    margin: 0 !important;
     box-sizing: border-box !important;
   }
-  form:has(textarea ~ textarea) textarea:nth-of-type(1),
-  div:has(> textarea):has(> textarea ~ textarea) > textarea:nth-of-type(1) {
-    flex: 1 1 0% !important;
+  #boxFormMiReceta #miRecetaIngredientes {
     min-height: 110px !important;
-    height: auto !important;
-    margin: 0 !important;
+    box-sizing: border-box !important;
   }
-  form:has(textarea ~ textarea) textarea:nth-of-type(2),
-  div:has(> textarea):has(> textarea ~ textarea) > textarea:nth-of-type(2) {
-    flex: 2 1 0% !important;
-    min-height: 190px !important;
-    height: auto !important;
-    margin: 0 !important;
+  #boxFormMiReceta #miRecetaPasos {
+    min-height: 170px !important;
+    box-sizing: border-box !important;
   }
-  form:has(textarea ~ textarea) div:has(> button ~ button),
-  div:has(> textarea):has(> textarea ~ textarea) > div:has(> button ~ button) {
-    flex: 0 0 auto !important;
+  #boxFormMiReceta form > div:last-child {
     display: flex !important;
-    flex-direction: row !important;
     flex-wrap: nowrap !important;
     gap: 8px !important;
-    width: 100% !important;
-    margin: 0 !important;
-  }
-  form:has(textarea ~ textarea) div:has(> button ~ button) > button,
-  div:has(> textarea):has(> textarea ~ textarea) > div:has(> button ~ button) > button {
-    flex: 1 1 0% !important;
-    width: auto !important;
-    min-width: 0 !important;
-    white-space: nowrap !important;
-    margin: 0 !important;
   }
 </style>
 </head>
@@ -534,7 +492,8 @@
                     <input type="hidden" id="miRecetaEditId" value="">
                     <input type="text" id="miRecetaTitulo" placeholder="Título de la receta (ej. Tortilla de la abuela)" required>
                     <div style="display:grid; grid-template-columns:1fr 78px 86px; gap:6px;">
-                        <select id="miRecetaCategoria">
+                        <select id="miRecetaCategoria" required>
+                            <option value="">Selecciona categoría</option>
                             <option value="Pescados y mariscos">Pescados y mariscos</option>
                             <option value="Carnes">Carnes</option>
                             <option value="Aves">Aves</option>
@@ -559,7 +518,7 @@
                             <option value="1">⭐ 1/10</option>
                         </select>
                     </div>
-                    <textarea id="miRecetaIngredientes" rows="4" placeholder="Ingredientes (uno por línea, ej:&#10;4 huevos&#10;500 g patatas&#10;1 cebolla)" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-family:inherit; font-size:13px;" required></textarea>
+                    <textarea id="miRecetaIngredientes" rows="4" placeholder="Ingredientes (uno por línea)" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-family:inherit; font-size:13px;" required></textarea>
                     <textarea id="miRecetaPasos" rows="4" placeholder="Preparación (un paso por línea)" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-family:inherit; font-size:13px;"></textarea>
                     <div class="btn-row">
                         <button type="button" class="btn-add" onclick="cerrarFormularioMiReceta()">Cancelar</button>
@@ -573,7 +532,7 @@
 
     <section id="tab-mis-carritos" class="seccion-tab">
         <div class="caja-blanca">
-            <h2 style="font-size:17px; margin-bottom:6px;">🧾 Historial de carritos comprados</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:6px;margin-bottom:6px;"><h2 style="font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">🧾 Historial carritos comprados</h2><strong id="totalHistorialCarritos" style="font-size:12.5px;color:#0056b3;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;">0,00 €</strong></div>
             <div id="resumenSupersLinea" class="resumen-supers-linea"></div>
             <p style="font-size:13px; color:#555; margin-bottom:12px;">Agrupados por fecha (incluyendo varias compras en el mismo día). Pulsa en cada fecha y compra para ver su contenido.</p>
             <div id="historialCarritosContainer"></div>
@@ -583,7 +542,7 @@
     <section id="tab-despensa" class="seccion-tab">
         <div class="caja-blanca">
             <h2 style="font-size:17px; margin-bottom:6px;">🥫 Añadir producto a mi despensa</h2>
-            <p style="font-size:13px; color:#555; margin-bottom:12px;">Selecciona tipo y ticket o casa previamente.</p>
+            
             <form id="formDespensa" class="controles" style="margin-bottom:0;">
                 <div class="fila-opciones-despensa">
                     <select id="despensaZona" aria-label="Zona de conservación">
@@ -613,7 +572,7 @@
 
         <div class="caja-blanca">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                <h3 style="font-size:16px;">📦 Inventario actual en casa (<span id="totalItemsDespensa">0</span>)</h3>
+                <h3 style="font-size:16px;">📦 Inventario productos en casa (<span id="totalItemsDespensa">0</span>)</h3>
                 <div class="buscador-box" style="max-width:240px;">
                     <input type="text" id="buscadorDespensa" class="input-busqueda-destacado" placeholder="Buscar en despensa..." style="padding:7px 32px 7px 10px; font-size:13px;">
                     <button type="button" class="btn-clear-search" onclick="limpiarInputManteniendoResultados('buscadorDespensa')" title="Limpiar texto" aria-label="Limpiar búsqueda despensa" style="font-size:15px;">✕</button>
@@ -982,23 +941,15 @@
 
         const ordenZonas = ["perecedero", "congelado", "resto"];
         cont.innerHTML = ordenZonas.map(zona => {
-            const grupo = filtrados.filter(it => it.zona === zona);
+            const grupo = filtrados.filter(it => it.zona === zona).sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es", { sensitivity: "base" }));
             if (grupo.length === 0) return "";
             const filas = grupo.map(item => `
-                <div class="cesta-item" style="flex-direction:column; align-items:stretch; gap:6px; padding:8px 0;">
-                    <div style="font-size:14px; font-weight:700; color:#111; line-height:1.25;">${item.nombre}</div>
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; width:100%; flex-wrap:nowrap;">
-                        <div style="display:flex; align-items:center; gap:4px; flex-wrap:nowrap; min-width:0;">
-                            ${generarBotonesDestinoDespensa(item._idx, item.zona)}
-                        </div>
-                        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
-                            <div class="qty-box" style="padding:2px 4px; gap:3px;">
-                                <button class="qty-btn" style="width:22px; height:22px;" onclick="ajustarCantidadDespensa(${item._idx}, -1)">−</button>
-                                <span style="font-size:11.5px; font-weight:700; min-width:38px; text-align:center;">${item.cantidad} ${item.unidad}</span>
-                                <button class="qty-btn" style="width:22px; height:22px;" onclick="ajustarCantidadDespensa(${item._idx}, 1)">+</button>
-                            </div>
-                            <button onclick="eliminarDeDespensa(${item._idx})" title="Eliminar" style="border:none; background:none; color:#dc2626; font-size:15px; cursor:pointer; padding:0 2px;">🗑️</button>
-                        </div>
+                <div class="cesta-item" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:4px; padding:6px 0; width:100%; max-width:100%; box-sizing:border-box;">
+                    <span title="${item.nombre}" onclick="alert(this.title)" style="flex:1 1 0; min-width:0; font-size:13px; font-weight:700; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">${item.nombre}</span>
+                    <div style="display:flex; align-items:center; gap:3px; flex-wrap:nowrap; flex-shrink:0;">
+                        <span style="font-size:11px; color:#64748b; white-space:nowrap;">pasar a</span>
+                        ${generarBotonesDestinoDespensa(item._idx, item.zona)}
+                        <button onclick="eliminarDeDespensa(${item._idx})" title="Eliminar" style="border:none; background:none; color:#dc2626; font-size:14px; cursor:pointer; padding:0 2px; flex-shrink:0;">🗑️</button>
                     </div>
                 </div>
             `).join("");
@@ -1294,7 +1245,7 @@
         if (idEditar) {
             const rec = misRecetas.find(m => m.id === idEditar);
             if (!rec) return;
-            document.getElementById("tituloFormMiReceta").textContent = "✏️ Editar receta";
+            const titEd = document.getElementById("tituloFormMiReceta"); titEd.textContent = "✏️ Editar receta"; titEd.style.cssText = "font-size:15px;margin:0;";
             document.getElementById("miRecetaTitulo").value = rec.titulo;
             document.getElementById("miRecetaCategoria").value = rec.categoria || "Varios";
             document.getElementById("miRecetaRaciones").value = rec.raciones || 4;
@@ -1302,9 +1253,13 @@
             document.getElementById("miRecetaIngredientes").value = (rec.ingredientes || []).map(i => i.original).join("\n");
             document.getElementById("miRecetaPasos").value = (rec.pasos || []).join("\n");
         } else {
-            document.getElementById("tituloFormMiReceta").textContent = "Receta personal";
+            const titNv = document.getElementById("tituloFormMiReceta"); titNv.textContent = "Receta personal"; titNv.style.cssText = "font-size:12px;font-weight:600;margin:0;background:#dcfce7;color:#14532d;border:1px solid #86efac;border-radius:8px;padding:5px 9px;white-space:nowrap;";
             document.getElementById("formMiReceta").reset();
-            document.getElementById("miRecetaCategoria").value = "Varios";
+            document.getElementById("miRecetaEditId").value = "";
+            document.getElementById("miRecetaTitulo").value = "";
+            document.getElementById("miRecetaIngredientes").value = "";
+            document.getElementById("miRecetaPasos").value = "";
+            document.getElementById("miRecetaCategoria").value = "";
             document.getElementById("miRecetaNota").value = "8";
         }
         box.style.display = "block";
@@ -1523,7 +1478,7 @@
             const nombreNorm = normTextoBusqueda(p.producto);
             const coincideLetraA = (palabras.length === 0 && filtroInicialLetraAProductos) ? empiezaPorLetraA(p.producto) : true;
             const coincideTexto = palabras.every(pal => contienePalabraCompleta(nombreNorm, pal));
-            const coincideSuper = superSeleccionado === "TODOS" || p.supermercado === superSeleccionado;
+            const coincideSuper = (window.__mcSupersSel ? window.__mcSupersSel.includes(p.supermercado) : (superSeleccionado === "TODOS" || p.supermercado === superSeleccionado));
             if (coincideLetraA && coincideTexto && coincideSuper) {
                 p._relevancia = calcularRelevancia(nombreNorm, palabras);
                 return true;
@@ -1607,33 +1562,63 @@
     }
 
     window.__mcIndiceSuper = null;
+    window.__mcIndicePalabras = null;
     window.__mcIndiceLen = -1;
-    function obtenerProductosDeSuper(supermercado) {
-        if (!window.__mcIndiceSuper || window.__mcIndiceLen !== productos.length) {
-            const mapa = {};
-            for (let i = 0; i < productos.length; i++) {
-                const p = productos[i];
-                if (!p || !p.precio || p.precio <= 0 || !p.supermercado) continue;
-                if (p._normBusq === undefined) p._normBusq = normTextoBusqueda(p.producto);
-                (mapa[p.supermercado] || (mapa[p.supermercado] = [])).push(p);
+    function asegurarIndicesSuper() {
+        if (window.__mcIndiceSuper && window.__mcIndiceLen === productos.length) return;
+        const mapa = {};
+        const porPalabra = {};
+        for (let i = 0; i < productos.length; i++) {
+            const p = productos[i];
+            if (!p || !p.precio || p.precio <= 0 || !p.supermercado) continue;
+            if (p._normBusq === undefined) p._normBusq = normTextoBusqueda(p.producto);
+            const sup = p.supermercado;
+            (mapa[sup] || (mapa[sup] = [])).push(p);
+            const dic = porPalabra[sup] || (porPalabra[sup] = Object.create(null));
+            const toks = p._normBusq.split(" ");
+            for (let j = 0; j < toks.length; j++) {
+                const t = toks[j];
+                if (t.length < 2) continue;
+                let arr = dic[t];
+                if (!arr) { arr = []; dic[t] = arr; }
+                if (arr[arr.length - 1] !== p) arr.push(p);
             }
-            window.__mcIndiceSuper = mapa;
-            window.__mcIndiceLen = productos.length;
         }
+        window.__mcIndiceSuper = mapa;
+        window.__mcIndicePalabras = porPalabra;
+        window.__mcIndiceLen = productos.length;
+    }
+    function obtenerProductosDeSuper(supermercado) {
+        asegurarIndicesSuper();
         return window.__mcIndiceSuper[supermercado] || [];
     }
 
+    window.__mcMatchSuperCache = {};
     function buscarProductoEnSuper(itemCesta, supermercado) {
+        const claveMatch = supermercado + "|" + (itemCesta.nombre || "") + "|" + (itemCesta.supermercado || "") + "|" + (itemCesta.precio || 0) + "|" + (itemCesta.seccion || "") + "|" + productos.length;
+        if (Object.prototype.hasOwnProperty.call(window.__mcMatchSuperCache, claveMatch)) {
+            return window.__mcMatchSuperCache[claveMatch];
+        }
+        const res = _buscarProductoEnSuperReal(itemCesta, supermercado);
+        window.__mcMatchSuperCache[claveMatch] = res;
+        return res;
+    }
+    function _buscarProductoEnSuperReal(itemCesta, supermercado) {
         if (itemCesta.supermercado === supermercado && itemCesta.precio > 0) {
             return { producto: itemCesta.nombre, precio: itemCesta.precio };
         }
         const claves = obtenerPalabrasClave(itemCesta.nombre).slice(0, 2);
         if (claves.length === 0) return null;
 
-        const listaSup = obtenerProductosDeSuper(supermercado);
-        let candidatos = listaSup.filter(p => claves.every(c => contienePalabraCompleta(p._normBusq, c)));
+        asegurarIndicesSuper();
+        const dic = window.__mcIndicePalabras[supermercado];
+        if (!dic) return null;
+        const base = dic[claves[0]] || [];
+        let candidatos = claves.length > 1
+            ? base.filter(p => claves.every(c => p._normBusq.includes(c)))
+            : base.slice();
         if (candidatos.length === 0 && claves.length > 1) {
-            candidatos = listaSup.filter(p => (!itemCesta.seccion || p.seccion === itemCesta.seccion) && contienePalabraCompleta(p._normBusq, claves[0]));
+            candidatos = base.filter(p => !itemCesta.seccion || p.seccion === itemCesta.seccion);
         }
         if (candidatos.length === 0) return null;
         candidatos.sort((a, b) => a.precio - b.precio);
@@ -1760,14 +1745,20 @@
         `}).join("");
     }
 
+    window.__mcCompKey = "";
+    window.__mcCompHtml = "";
     function construirHtmlComparativa() {
-        const panelAbierto = document.getElementById("panelCesta")?.classList.contains("abierto");
-        if (!panelAbierto && ultimaComparativaSupers.length > 0) return "";
+        const modoSel = document.getElementById("selectModoCompararCesta")?.value || "envase";
+        const claveComp = modoSel + "|" + (window.__mcSupersSel ? window.__mcSupersSel.join(",") : "TODOS") + "|" + productos.length + "|" + cesta.map(it => `${it.nombre}:${it.supermercado || ""}:${it.precio || 0}:${it.cantidad || 1}`).join(";");
+        if (claveComp === window.__mcCompKey && window.__mcCompHtml) {
+            return window.__mcCompHtml;
+        }
+
         if (cesta.length === 0) {
             ultimaComparativaSupers = [];
             return "<p style='color:#64748b; font-size:13px;'>Añade artículos para ver el comparador de supermercados.</p>";
         }
-        const supersActivos = [...new Set(productos.map(p => p.supermercado).filter(Boolean))];
+        const supersActivos = [...new Set(productos.map(p => p.supermercado).filter(s => s && (!window.__mcSupersSel || window.__mcSupersSel.includes(s))))];
         if (supersActivos.length === 0) return "";
 
         const resultados = supersActivos.map(sup => {
@@ -1823,7 +1814,20 @@
 
         document.getElementById("avisoDespensaPanel").innerHTML = construirHtmlAvisoDespensa();
         document.getElementById("listaCestaPanel").innerHTML = construirHtmlItems();
-        document.getElementById("resumenCestaPanel").innerHTML = construirHtmlComparativa();
+        const elPrev = document.getElementById("resumenCestaPanel");
+        if (elPrev && cesta.length > 0 && !window.__mcCompHtml) {
+            elPrev.innerHTML = "<p style='color:#64748b;font-size:13px;'>Calculando comparación de supermercados...</p>";
+        }
+        clearTimeout(window.__mcTimerComp);
+        window.__mcTimerComp = setTimeout(() => requestAnimationFrame(() => {
+            const modoSel = document.getElementById("selectModoCompararCesta")?.value || "envase";
+            const claveComp = modoSel + "|" + (window.__mcSupersSel ? window.__mcSupersSel.join(",") : "TODOS") + "|" + productos.length + "|" + cesta.map(it => `${it.nombre}:${it.supermercado || ""}:${it.precio || 0}:${it.cantidad || 1}`).join(";");
+            const out = construirHtmlComparativa();
+            window.__mcCompKey = claveComp;
+            window.__mcCompHtml = out;
+            const el = document.getElementById("resumenCestaPanel");
+            if (el) el.innerHTML = out;
+        }), 180);
     }
     function abrirModalFinalizarCompra() {
         if (cesta.length === 0) { alert("Tu carrito activo está vacío."); return; }
@@ -2055,7 +2059,7 @@
         const selCesta = document.getElementById("selectModoCompararCesta");
         if (selCesta) selCesta.value = m;
         if (typeof actualizarCestaUI === "function") actualizarCestaUI();
-        if (typeof renderizar === "function") renderizar();
+        window.__mcCompKey = ""; window.__mcCompHtml = ""; if (typeof renderizar === "function") renderizar(); if (typeof actualizarCestaUI === "function") actualizarCestaUI();
     };
     if (typeof buscarProductoEnSuper === "function" && !buscarProductoEnSuper._envueltoModo) {
         const _origBuscarEnSuper = buscarProductoEnSuper;
@@ -2178,7 +2182,7 @@
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261220restaurado"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261221nota"></script>
 <script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261220bf"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
@@ -2243,6 +2247,536 @@ document.addEventListener("click", function (ev) {
   var m = document.getElementById("modalAyudaTexto");
   if (m) m.style.display = "block";
 }, true);
+</script>
+<script id="mcHistSup">
+(()=>{
+const M=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const N={MER:"Mercadona",AHO:"Ahorramas",DIA:"Dia",CAR:"Carrefour",LID:"Lidl",ALD:"Aldi",ALC:"Alcampo",ECI:"El Corte Inglés",OTR:"Otro supermercado"};
+const f=x=>(+x||0).toFixed(2).replace(".",",")+" €";
+const num=v=>{if(typeof v=="number")return v;const n=parseFloat(String(v||"").replace(/[^0-9,.-]/g,"").replace(",","."));return isNaN(n)?0:n};
+function leerTickets(){
+  let arr=[];
+  try{if(typeof historialCarritos!="undefined"&&Array.isArray(historialCarritos))arr=historialCarritos}catch(_){}
+  if(!arr.length){
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i)||"";
+      if(!/historial|ticket|compra/i.test(k)||/receta|despensa|activa|cesta/i.test(k))continue;
+      try{const a=JSON.parse(localStorage.getItem(k)||"null");if(Array.isArray(a)&&a.length>arr.length)arr=a}catch(_){}
+    }
+  }
+  return arr;
+}
+function entradasPorSuper(t){
+  if(!t||typeof t!="object")return[];
+  if(Array.isArray(t.porSuper)&&t.porSuper.length)return t.porSuper.map(x=>({sup:x.supermercado||x.sup||x.nombre,imp:num(x.total??x.importe)}));
+  const its=t.items||t.productos||t.articulos||[];
+  const supTicket=t.supermercado||t.establecimiento||t.cadena||"";
+  const totTicket=num(t.total??t.importe??t.totalPagado??t.precioTotal);
+  if(supTicket&&totTicket>0)return[{sup:supTicket,imp:totTicket}];
+  if(Array.isArray(its)&&its.length){
+    const m={};
+    its.forEach(i=>{const s=i.supermercado||supTicket||"Otro supermercado";m[s]=(m[s]||0)+num(i.precio)*(num(i.cantidad)||1)});
+    return Object.keys(m).map(s=>({sup:s,imp:m[s]}));
+  }
+  return supTicket?[{sup:supTicket,imp:totTicket}]:[];
+}
+function ym(t){
+  const s=String(t.fechaISO||t.fecha||t.date||t.dia||"");
+  let m=s.match(/([0-9]{4})[^0-9]([0-9]{1,2})[^0-9]([0-9]{1,2})/);
+  if(m)return[m[1],Math.max(0,Math.min(11,+m[2]-1))];
+  m=s.match(/([0-9]{1,2})[^0-9]([0-9]{1,2})[^0-9]([0-9]{4})/);
+  if(m)return[m[3],Math.max(0,Math.min(11,+m[2]-1))];
+  const d=new Date(t.fechaMs||t.timestamp||s);
+  return isNaN(d)?["Sin fecha",-1]:[String(d.getFullYear()),d.getMonth()];
+}
+const esSup=(s,g)=>{const a=String(s||"").trim().toUpperCase(),nm=(N[g]||"").toUpperCase();return a===g||a===nm||(nm&&a.includes(nm))};
+function modal(){
+  let b=document.getElementById("mcModSup");
+  if(b)return b;
+  b=document.createElement("div");
+  b.id="mcModSup";
+  b.style.cssText="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10050;align-items:center;justify-content:center;padding:16px";
+  b.innerHTML='<div style="background:#fff;border-radius:12px;width:100%;max-width:380px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#0f172a;color:#fff"><strong>MarketChef</strong><button type="button" id="mcX" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div><div id="mcB" style="padding:14px;overflow-y:auto;font-size:14px"></div></div>';
+  document.body.appendChild(b);
+  b.onclick=e=>{if(e.target===b||e.target.id==="mcX")b.style.display="none"};
+  return b;
+}
+function abrir(g){
+  const b=modal(),body=b.querySelector("#mcB"),pa={};let tot=0;
+  leerTickets().forEach(t=>{
+    const [a,m]=ym(t);
+    entradasPorSuper(t).filter(e=>esSup(e.sup,g)).forEach(e=>{
+      tot+=e.imp;pa[a]=pa[a]||{t:0,m:{}};pa[a].t+=e.imp;
+      if(m>=0&&m<12)pa[a].m[m]=(pa[a].m[m]||0)+e.imp;
+    });
+  });
+  const an=Object.keys(pa).sort((a,c)=>c.localeCompare(a));
+  body.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #e2e8f0"><b>'+(N[g]||g)+'</b><b style="color:#0056b3">'+f(tot)+'</b></div>'+(an.length?an.map((a,i)=>'<div style="border:1px solid #cbd5e1;border-radius:8px;margin-bottom:7px;overflow:hidden"><button type="button" data-i="'+i+'" style="width:100%;display:flex;justify-content:space-between;padding:8px 10px;background:#f1f5f9;border:0;font-weight:700;cursor:pointer"><span>'+a+' ▾</span><span style="color:#0056b3">'+f(pa[a].t)+'</span></button><div id="mcM'+i+'" style="display:none;padding:4px 8px">'+Object.keys(pa[a].m).map(Number).sort((x,y)=>y-x).map(m=>'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e2e8f0;font-size:13px"><span>'+M[m]+'</span><b>'+f(pa[a].m[m])+'</b></div>').join("")+'</div></div>').join(""):'<p style="color:#64748b">Sin carritos en este comercio.</p>');
+  body.querySelectorAll("[data-i]").forEach(btn=>btn.onclick=()=>{const x=body.querySelector("#mcM"+btn.dataset.i);x.style.display=x.style.display==="none"?"block":"none"});
+  b.style.display="flex";
+}
+function upd(){
+  const tks=leerTickets();
+  const suma=tks.reduce((acc,t)=>acc+entradasPorSuper(t).reduce((s,e)=>s+e.imp,0),0);
+  const elT=document.getElementById("totalHistorialCarritos");
+  if(elT)elT.textContent=f(suma);
+  const c=document.getElementById("resumenSupersLinea");
+  if(!c)return;
+  c.querySelectorAll("*").forEach(el=>{
+    if(el.children.length>2||el.dataset.mcOk==="1")return;
+    const tx=(el.textContent||"").trim().toUpperCase();
+    const g=Object.keys(N).find(k=>tx===k||(tx.startsWith(k)&&tx.includes("€")));
+    if(!g)return;
+    el.dataset.mcOk="1";
+    el.textContent=g;
+    el.style.cssText+=";cursor:pointer;padding:6px 12px;font-weight:700;";
+    el.onclick=e=>{e.preventDefault();e.stopPropagation();abrir(g)};
+  });
+}
+setInterval(upd,500);document.addEventListener("DOMContentLoaded",upd);
+})();
+</script>
+<script id="mcValidarCatReceta">
+document.addEventListener("submit",function(e){
+  if(e.target&&e.target.id==="formMiReceta"){
+    const cat=document.getElementById("miRecetaCategoria");
+    if(cat&&!cat.value){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      alert("Selecciona una categoría antes de guardar la receta.");
+      cat.focus();
+    }
+  }
+},true);
+</script>
+<style id="mcDespSimpleCss">
+#tab-despensa .despensa-zona-titulo{cursor:pointer !important;}
+#tab-despensa .despensa-zona-titulo button{display:none !important;}
+#formDespensa .mc-desp-fila1,
+#formDespensa .mc-desp-fila2{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:6px !important;
+  width:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+}
+#formDespensa #despensaNombre{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  width:auto !important;
+  box-sizing:border-box !important;
+}
+#formDespensa #despensaCantidad{
+  flex:0 0 52px !important;
+  width:52px !important;
+  min-width:0 !important;
+  padding-left:4px !important;
+  padding-right:4px !important;
+  text-align:center !important;
+  box-sizing:border-box !important;
+}
+#formDespensa #despensaUnidad{
+  flex:0 0 62px !important;
+  width:62px !important;
+  min-width:0 !important;
+  padding-left:4px !important;
+  padding-right:4px !important;
+  box-sizing:border-box !important;
+}
+#formDespensa #despensaZona{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  width:auto !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+}
+#formDespensa .mc-desp-guardar{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  width:auto !important;
+  margin:0 !important;
+  padding-left:8px !important;
+  padding-right:8px !important;
+  font-size:12.5px !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  box-sizing:border-box !important;
+}
+</style>
+<script id="mcDespSimple">
+(()=>{
+  const form = document.getElementById("formDespensa");
+  const inp = document.getElementById("despensaNombre");
+  const cant = document.getElementById("despensaCantidad");
+  const unid = document.getElementById("despensaUnidad");
+  const zona = document.getElementById("despensaZona");
+  const origen = document.getElementById("despensaOrigen");
+  if (!form || !inp || !cant || !unid || !zona) return;
+
+  const btnIntro = document.createElement("button");
+  btnIntro.type = "button";
+  btnIntro.id = "mcBtnIntroducirProd";
+  btnIntro.className = "btn-azul";
+  btnIntro.style.cssText = "width:100%;margin-bottom:10px;";
+  btnIntro.textContent = "Introducir producto";
+  form.parentNode.insertBefore(btnIntro, form);
+
+  const tieneVacio = [...zona.options].some(o => !o.value);
+  if (!tieneVacio) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "Selecciona tipo";
+    zona.insertBefore(opt, zona.firstChild);
+  }
+  zona.value = "";
+
+  if (origen) {
+    origen.value = "casa";
+    origen.style.display = "none";
+  }
+
+  inp.readOnly = false;
+  inp.required = true;
+  inp.placeholder = "Nombre producto";
+
+  const btnGuardar = form.querySelector('button[type="submit"], input[type="submit"]');
+  if (btnGuardar) {
+    btnGuardar.classList.add("mc-desp-guardar");
+    if (btnGuardar.tagName === "INPUT") btnGuardar.value = "Guardar en despensa";
+    else btnGuardar.textContent = "Guardar en despensa";
+  }
+
+  const fila1 = document.createElement("div");
+  fila1.className = "mc-desp-fila1";
+  fila1.appendChild(inp);
+  fila1.appendChild(cant);
+  fila1.appendChild(unid);
+
+  const fila2 = document.createElement("div");
+  fila2.className = "mc-desp-fila2";
+  fila2.appendChild(zona);
+  if (btnGuardar) fila2.appendChild(btnGuardar);
+
+  [...form.children].forEach(ch => {
+    if (ch !== origen) ch.style.display = "none";
+  });
+  form.style.cssText = "display:none;flex-direction:column;gap:8px;width:100%;max-width:100%;margin-bottom:0;";
+  form.appendChild(fila1);
+  form.appendChild(fila2);
+
+  btnIntro.onclick = () => {
+    const abierto = form.style.display !== "none";
+    form.style.display = abierto ? "none" : "flex";
+    if (!abierto) {
+      if (origen) origen.value = "casa";
+      inp.focus();
+    }
+  };
+
+  form.addEventListener("submit", e => {
+    if (!zona.value) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      alert("Selecciona tipo previamente.");
+      zona.focus();
+      return;
+    }
+    if (origen) origen.value = "casa";
+  }, true);
+
+  document.addEventListener("click", e => {
+    const tit = e.target.closest("#tab-despensa .despensa-zona-titulo");
+    if (!tit) return;
+    const lista = tit.nextElementSibling;
+    if (lista && lista.classList.contains("despensa-zona-lista")) {
+      const oculta = getComputedStyle(lista).display === "none" || lista.hidden;
+      lista.hidden = false;
+      lista.style.display = oculta ? "block" : "none";
+    }
+  }, true);
+})();
+</script>
+<script id="mcLimpiarBuscadorDespensa">
+document.addEventListener("click", function (e) {
+  const sec = document.getElementById("tab-despensa");
+  if (!sec || !sec.contains(e.target)) return;
+  const el = e.target.closest("button, span");
+  if (!el) return;
+  const t = (el.textContent || "").trim();
+  if (t !== "✕" && t !== "×" && t !== "X" && t !== "x") return;
+  const inp = document.getElementById("buscadorDespensa") || sec.querySelector('input[type="search"], input[placeholder*="Buscar"]');
+  if (inp) {
+    inp.value = "";
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  setTimeout(function () {
+    if (typeof actualizarDespensaUI === "function") actualizarDespensaUI();
+  }, 20);
+}, true);
+</script>
+<style id="mcMultiSuperCss">
+#mcMultiSuperPanel{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.45);
+  z-index:10040;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+#mcMultiSuperCaja{
+  background:#fff;
+  border-radius:12px;
+  width:100%;
+  max-width:340px;
+  max-height:78vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+#mcMultiSuperLista label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 12px;
+  border-bottom:1px solid #f1f5f9;
+  font-size:14px;
+  color:#0f172a;
+  cursor:pointer;
+}
+#mcMultiSuperLista input[type="checkbox"]{
+  width:18px;
+  height:18px;
+  margin:0;
+  flex-shrink:0;
+}
+</style>
+<script id="mcMultiSuperScript">
+(()=>{
+  window.__mcSupersSel = null;
+  const sel = document.getElementById("filtroSuper");
+  if (!sel) return;
+
+  const panel = document.createElement("div");
+  panel.id = "mcMultiSuperPanel";
+  panel.innerHTML =
+    '<div id="mcMultiSuperCaja">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#0f172a;color:#fff;">' +
+        '<strong style="font-size:15px;">MarketChef · Supermercados</strong>' +
+        '<button type="button" id="mcMultiSuperCerrar" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<div id="mcMultiSuperLista" style="overflow-y:auto;"></div>' +
+      '<div style="padding:10px 12px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;">' +
+        '<button type="button" id="mcMultiSuperAplicar" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;">Aplicar</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(panel);
+
+  const lista = panel.querySelector("#mcMultiSuperLista");
+
+  function obtenerSupers() {
+    const ops = [...sel.options].map(o => o.value).filter(v => v && v !== "TODOS" && !v.startsWith("__MC_MULTI__"));
+    if (ops.length) return ops;
+    return [...new Set((typeof productos !== "undefined" ? productos : []).map(p => p.supermercado).filter(Boolean))].sort();
+  }
+
+  function actualizarEtiquetaSelect() {
+    let optMulti = sel.querySelector('option[value="__MC_MULTI__"]');
+    if (!window.__mcSupersSel || window.__mcSupersSel.length === 0) {
+      window.__mcSupersSel = null;
+      if (optMulti) optMulti.remove();
+      sel.value = "TODOS";
+      return;
+    }
+    if (window.__mcSupersSel.length === 1) {
+      if (optMulti) optMulti.remove();
+      sel.value = window.__mcSupersSel[0];
+      return;
+    }
+    if (!optMulti) {
+      optMulti = document.createElement("option");
+      optMulti.value = "__MC_MULTI__";
+      sel.appendChild(optMulti);
+    }
+    optMulti.textContent = window.__mcSupersSel.length + " súper elegidos";
+    sel.value = "__MC_MULTI__";
+  }
+
+  function abrirPanel() {
+    const supers = obtenerSupers();
+    const esTodos = !window.__mcSupersSel || window.__mcSupersSel.length === 0;
+    const activos = new Set(window.__mcSupersSel || []);
+
+    let html = '<label style="font-weight:700;background:#f0fdf4;"><input type="checkbox" value="TODOS"' + (esTodos ? " checked" : "") + '><span>Todos los súper</span></label>';
+    supers.forEach(s => {
+      html += '<label><input type="checkbox" value="' + s.replace(/"/g, "&quot;") + '"' + (!esTodos && activos.has(s) ? " checked" : "") + '><span>' + s + '</span></label>';
+    });
+    lista.innerHTML = html;
+
+    const chkTodos = lista.querySelector('input[value="TODOS"]');
+    const chksSup = [...lista.querySelectorAll('input[type="checkbox"]:not([value="TODOS"])')];
+
+    chkTodos.addEventListener("change", () => {
+      if (chkTodos.checked) chksSup.forEach(c => { c.checked = false; });
+    });
+    chksSup.forEach(c => {
+      c.addEventListener("change", () => {
+        if (c.checked) chkTodos.checked = false;
+        if (!chksSup.some(x => x.checked)) chkTodos.checked = true;
+      });
+    });
+
+    panel.style.display = "flex";
+  }
+
+  function cerrarYAplicar() {
+    const chkTodos = lista.querySelector('input[value="TODOS"]');
+    const elegidos = [...lista.querySelectorAll('input[type="checkbox"]:not([value="TODOS"]):checked')].map(c => c.value);
+    window.__mcSupersSel = (chkTodos && chkTodos.checked) || elegidos.length === 0 ? null : elegidos;
+    actualizarEtiquetaSelect();
+    panel.style.display = "none";
+    if (typeof renderizar === "function") renderizar();
+  }
+
+  sel.addEventListener("mousedown", e => { e.preventDefault(); abrirPanel(); });
+  sel.addEventListener("touchstart", e => { e.preventDefault(); abrirPanel(); }, { passive: false });
+  sel.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown") {
+      e.preventDefault();
+      abrirPanel();
+    }
+  });
+
+  panel.querySelector("#mcMultiSuperCerrar").onclick = () => { panel.style.display = "none"; };
+  panel.querySelector("#mcMultiSuperAplicar").onclick = cerrarYAplicar;
+  panel.addEventListener("click", e => { if (e.target === panel) panel.style.display = "none"; });
+})();
+</script>
+<script id="mcCerrarCestaAlCambiarTab">
+document.addEventListener("click", function (e) {
+  const btnTab = e.target.closest(".tab-btn, [data-tab], .tabs-nav button");
+  if (!btnTab) return;
+  if (typeof cerrarPanelCesta === "function") {
+    cerrarPanelCesta();
+  } else {
+    const p = document.getElementById("panelCesta");
+    if (p) p.classList.remove("abierto");
+  }
+}, true);
+</script>
+<script id="mcConfirmModalScript">
+(()=>{
+  function asegurarModalConfirm() {
+    let bg = document.getElementById("mcModalConfirm");
+    if (bg) return bg;
+    bg = document.createElement("div");
+    bg.id = "mcModalConfirm";
+    bg.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10080;align-items:center;justify-content:center;padding:16px;";
+    bg.innerHTML =
+      '<div style="background:#fff;border-radius:12px;width:100%;max-width:360px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.25);">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#0f172a;color:#fff;">' +
+          '<strong style="font-size:15px;">MarketChef</strong>' +
+          '<button type="button" id="mcConfirmX" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;">✕</button>' +
+        '</div>' +
+        '<div id="mcConfirmMsg" style="padding:14px;font-size:14px;color:#0f172a;line-height:1.4;white-space:pre-line;"></div>' +
+        '<div style="padding:10px 14px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;">' +
+          '<button type="button" id="mcConfirmCancel" style="background:#e2e8f0;color:#0f172a;border:0;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;">Cancelar</button>' +
+          '<button type="button" id="mcConfirmOk" style="background:#0056b3;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;">Aceptar</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(bg);
+    return bg;
+  }
+
+  window.mcConfirmar = function (mensaje, onAceptar) {
+    const bg = asegurarModalConfirm();
+    bg.querySelector("#mcConfirmMsg").textContent = String(mensaje || "");
+    bg.style.display = "flex";
+    const cerrar = () => { bg.style.display = "none"; };
+    bg.querySelector("#mcConfirmX").onclick = cerrar;
+    bg.querySelector("#mcConfirmCancel").onclick = cerrar;
+    bg.querySelector("#mcConfirmOk").onclick = () => {
+      cerrar();
+      if (typeof onAceptar === "function") onAceptar();
+    };
+  };
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("#contenedorMisRecetas button");
+    if (!btn || btn.dataset.mcSaltarConfirm === "1") return;
+    const oc = btn.getAttribute("onclick") || "";
+    const txt = (btn.textContent || "").trim();
+    const tit = (btn.getAttribute("title") || "").toLowerCase();
+
+    if (/cocinarMiReceta/i.test(oc) || txt.includes("🍲") || txt.includes("🍳")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.mcConfirmar("¿Quieres cocinar esta receta y descontar sus ingredientes de la despensa?", () => {
+        btn.dataset.mcSaltarConfirm = "1";
+        btn.click();
+        delete btn.dataset.mcSaltarConfirm;
+      });
+      return;
+    }
+
+    if (/eliminarMiReceta/i.test(oc) || txt.includes("🗑") || tit.includes("eliminar")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.mcConfirmar("Vas a eliminar esta receta de Mis recetas. ¿Deseas continuar?", () => {
+        btn.dataset.mcSaltarConfirm = "1";
+        btn.click();
+        delete btn.dataset.mcSaltarConfirm;
+      });
+    }
+  }, true);
+
+  const origConfirm = window.confirm;
+  window.confirm = function (msg) {
+    if (document.getElementById("mcModalConfirm")?.style.display === "flex") return true;
+    if (String(msg || "").toLowerCase().includes("despensa") || String(msg || "").toLowerCase().includes("cocin")) return true;
+    return origConfirm ? origConfirm.call(window, msg) : true;
+  };
+})();
+</script>
+<script id="mcOcultarTecladoAlBorrarX">
+(()=>{
+  function ocultarTeclado(el) {
+    if (el && typeof el.blur === "function") el.blur();
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+  }
+
+  ["buscadorRecetas", "buscador", "buscadorDespensa"].forEach(id => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    inp.addEventListener("search", () => {
+      if (!inp.value) ocultarTeclado(inp);
+    });
+    inp.addEventListener("input", () => {
+      if (!inp.value) ocultarTeclado(inp);
+    });
+  });
+
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("button, span");
+    if (!btn) return;
+    const t = (btn.textContent || "").trim();
+    if (t !== "✕" && t !== "×" && t !== "X" && t !== "x") return;
+    const cont = btn.parentElement;
+    if (!cont) return;
+    const inp = cont.querySelector("#buscadorRecetas, #buscador, #buscadorDespensa");
+    if (!inp) return;
+    setTimeout(() => ocultarTeclado(inp), 10);
+  }, true);
+})();
 </script>
 </body>
 </html>
