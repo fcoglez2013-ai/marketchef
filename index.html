@@ -2266,16 +2266,28 @@ function leerTickets(){
   }
   return arr;
 }
+function leerImporteReal(o){
+  if(!o||typeof o!="object")return 0;
+  for(const k of Object.keys(o)){
+    if(/real|ticket|pagad|caja|final/i.test(k)&&!/estim|inicial|dif|ahorro|fecha|id|hora|foto|img/i.test(k)){
+      const v=num(o[k]);if(v>0)return v;
+    }
+  }
+  for(const k of ["totalReal","ticketReal","importeReal","totalTicket","totalPagado","precioTotal","total","importe"]){
+    if(o[k]!=null&&o[k]!==""){const v=num(o[k]);if(v>0)return v;}
+  }
+  return 0;
+}
 function entradasPorSuper(t){
   if(!t||typeof t!="object")return[];
-  if(Array.isArray(t.porSuper)&&t.porSuper.length)return t.porSuper.map(x=>({sup:x.supermercado||x.sup||x.nombre,imp:num(x.total??x.importe)}));
-  const its=t.items||t.productos||t.articulos||[];
-  const supTicket=t.supermercado||t.establecimiento||t.cadena||"";
-  const totTicket=num(t.total??t.importe??t.totalPagado??t.precioTotal);
+  const supTicket=t.supermercado||t.establecimiento||t.cadena||t.tienda||t.comercio||"";
+  const totTicket=leerImporteReal(t);
   if(supTicket&&totTicket>0)return[{sup:supTicket,imp:totTicket}];
+  if(Array.isArray(t.porSuper)&&t.porSuper.length)return t.porSuper.map(x=>({sup:x.supermercado||x.sup||x.nombre||supTicket,imp:leerImporteReal(x)}));
+  const its=t.items||t.productos||t.articulos||[];
   if(Array.isArray(its)&&its.length){
     const m={};
-    its.forEach(i=>{const s=i.supermercado||supTicket||"Otro supermercado";m[s]=(m[s]||0)+num(i.precio)*(num(i.cantidad)||1)});
+    its.forEach(i=>{const s=supTicket||i.supermercado||"Otro supermercado";m[s]=(m[s]||0)+num(i.precio)*(num(i.cantidad)||1)});
     return Object.keys(m).map(s=>({sup:s,imp:m[s]}));
   }
   return supTicket?[{sup:supTicket,imp:totTicket}]:[];
