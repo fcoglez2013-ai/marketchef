@@ -1183,22 +1183,89 @@
         return null;
     }
 
+    async function fetchJsonConCache(url) {
+        try {
+            if ("caches" in window) {
+                const cache = await caches.open("marketchef-datos-20261222");
+                const hit = await cache.match(url);
+                if (hit) return await hit.json();
+                const res = await fetch(url);
+                if (res && res.ok) {
+                    cache.put(url, res.clone());
+                    return await res.json();
+                }
+            }
+        } catch (_) {}
+        const r = await fetch(url);
+        return r && r.ok ? await r.json() : null;
+    }
+
+    async function cargarCatalogoProgresivo() {
+        try {
+            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261222");
+            const entradas = manifest && manifest.supermercados ? Object.entries(manifest.supermercados) : [];
+            if (!entradas.length) throw new Error("Sin manifest");
+
+            const filtroSuper = document.getElementById("filtroSuper");
+            entradas.map(e => e[0]).sort((a, b) => a.localeCompare(b, "es")).forEach(sup => {
+                if (![...filtroSuper.options].some(o => o.value === sup)) {
+                    const op = document.createElement("option");
+                    op.value = sup;
+                    op.textContent = sup;
+                    filtroSuper.appendChild(op);
+                }
+            });
+
+            entradas.sort((a, b) => (a[1].total || 99999) - (b[1].total || 99999));
+            const primero = entradas[0];
+            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261222");
+            if (Array.isArray(dataIni)) {
+                productos = dataIni;
+                document.getElementById("badgeSuper").textContent = productos.length;
+                renderizar();
+                actualizarCestaUI();
+            }
+
+            const restantes = entradas.slice(1);
+            setTimeout(async () => {
+                const lotes = await Promise.all(
+                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261222").catch(() => []))
+                );
+                const extras = lotes.flat().filter(Boolean);
+                if (extras.length) {
+                    productos = productos.concat(extras);
+                    document.getElementById("badgeSuper").textContent = productos.length;
+                    renderizar();
+                    if (typeof renderizarRankingComp === "function") renderizarRankingComp();
+                }
+            }, 350);
+            return true;
+        } catch (_) {
+            const dataProd = await cargarPrimerJsonValido(["datos.json", "productos.json"]);
+            if (dataProd) {
+                productos = dataProd;
+                document.getElementById("badgeSuper").textContent = productos.length;
+                rellenarFiltrosAutomaticos();
+                renderizar();
+                actualizarCestaUI();
+                return true;
+            }
+            return false;
+        }
+    }
+
     async function cargarDatos() {
         actualizarDespensaUI();
         renderizarHistorialCarritos();
         renderizarMisRecetas();
-        const dataProd = await cargarPrimerJsonValido(["datos.json", "productos.json"]);
-        if (dataProd) {
-            productos = dataProd;
-            document.getElementById("badgeSuper").textContent = productos.length;
-            rellenarFiltrosAutomaticos();
-            renderizar();
-            actualizarCestaUI();
-        } else {
-            document.getElementById("contadorResultados").textContent = "Error cargando datos.json.";
+
+        const okProd = await cargarCatalogoProgresivo();
+        if (!okProd) {
+            document.getElementById("contadorResultados").textContent = "Error cargando catálogo de productos.";
         }
 
-        const dataRec = await cargarPrimerJsonValido(["recetas_cocina_limpias.json", "recetas_cocina.json"]);
+        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261222")
+            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json", "recetas_cocina.json"]));
         if (dataRec) {
             recetas = dataRec;
             document.getElementById("badgeRecetas").textContent = recetas.length;
