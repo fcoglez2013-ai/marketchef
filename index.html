@@ -705,12 +705,7 @@
         <div id="listaCestaPanel"></div>
     </div>
     <div style="border-top:2px solid #e2e8f0; padding-top:10px; margin-top:10px;">
-        <div class="barra-cesta-acciones" style="margin-top:0;">
-            <button type="button" onclick="enviarCestaWhatsApp()" class="btn-wa-cesta">📲 WhatsApp</button>
-            <button type="button" onclick="copiarCestaTexto()" class="btn-copiar-cesta">📋 Copiar</button>
-        </div>
-
-        <button class="btn-azul" style="margin-top:10px; background:#16a34a;" onclick="abrirModalFinalizarCompra()">✅ Finalizar compra y guardar ticket</button>
+        <button class="btn-azul" style="margin-top:0; background:#16a34a;" onclick="abrirModalFinalizarCompra()">✅ Finalizar compra y guardar ticket</button>
         <div class="barra-cesta-acciones">
             <button type="button" onclick="enviarCestaWhatsApp()" class="btn-wa-cesta">📲 WhatsApp</button>
             <button type="button" onclick="copiarCestaTexto()" class="btn-copiar-cesta">📋 Copiar</button>
@@ -1041,6 +1036,8 @@
             if (lista && lista.classList.contains("despensa-zona-lista") && window._zonasDespensaAbiertas && window._zonasDespensaAbiertas[clave]) {
                 lista.hidden = false;
                 lista.style.display = "block";
+                const fl = tit.querySelector(".mc-desp-flecha");
+                if (fl) fl.textContent = "▲";
             }
         });
     }
@@ -1394,7 +1391,7 @@
             nota: 8,
             ingredientes: JSON.parse(JSON.stringify(r.ingredientes || [])),
             pasos: JSON.parse(JSON.stringify(r.pasos || [])),
-            url: r.url || ""
+            url: r.url || r.enlace || r.link || ""
         });
         guardarMisRecetasStorage();
         alert(`⭐ "${r.titulo}" guardada en Mis recetas.`);
@@ -1485,6 +1482,10 @@
     function abrirModalMiReceta(id) {
         const r = misRecetas.find(m => m.id === id);
         if (!r) return;
+        const urlOrigen = r.url || r.enlace || r.link || "";
+        const btnWebHtml = urlOrigen
+            ? `<a href="${urlOrigen}" target="_blank" rel="noopener noreferrer" class="btn-add" style="display:block; text-align:center; text-decoration:none; color:#0056b3; border-color:#bfdbfe; background:#eff6ff; margin-bottom:10px;">🌐 Ver receta en Directo al Paladar ↗</a>`
+            : "";
         document.getElementById("modalRecetaBody").innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
                 <div>
@@ -1494,6 +1495,7 @@
                 </div>
                 <button onclick="cerrarModalReceta()" style="border:none; background:none; font-size:20px; cursor:pointer;">✕</button>
             </div>
+            ${btnWebHtml}
             <h3 style="font-size:14px; margin-top:8px;">🥕 Ingredientes</h3>
             <ul>${(r.ingredientes || []).map(i => {
                 const limpio = limpiarNombreIngrediente(i.producto_busqueda || i.original);
@@ -2286,10 +2288,19 @@
     document.getElementById("filtroSuper").addEventListener("change", renderizar);
     document.getElementById("ordenPrecio").addEventListener("change", renderizar);
 
+    let __mcUltimoFocusTs = 0;
+    document.addEventListener("focusin", (ev) => {
+        if (ev.target && ["INPUT", "TEXTAREA"].includes(ev.target.tagName)) {
+            __mcUltimoFocusTs = Date.now();
+        }
+    }, true);
+
     function ocultarTecladoAlTocarFuera(ev) {
         const activo = document.activeElement;
         if (!activo || !["INPUT", "TEXTAREA"].includes(activo.tagName)) return;
-        if (ev && ev.target && (ev.target === activo || ev.target.closest("input, textarea, .btn-clear-search"))) return;
+        if (activo.closest(".modal-bg, #modalCompra, #modalReceta")) return;
+        if (!ev && (Date.now() - __mcUltimoFocusTs) < 450) return;
+        if (ev && ev.target && (ev.target === activo || ev.target.closest("input, textarea, label, .btn-clear-search"))) return;
         activo.blur();
     }
     document.addEventListener("touchstart", ocultarTecladoAlTocarFuera, { passive: true, capture: true });
@@ -2417,28 +2428,18 @@
             spanTit.style.textOverflow = "ellipsis";
             spanTit.style.whiteSpace = "nowrap";
 
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = abierta ? "Ocultar" : "Ver";
-            btn.style.cssText = (
-                "background:#ffffff;color:#1d4ed8;border:1px solid #93c5fd;" +
-                "border-radius:6px;padding:3px 9px;font-size:11.5px;font-weight:700;" +
-                "cursor:pointer;white-space:nowrap;flex:0 0 auto;"
-            );
+            const flecha = document.createElement("span");
+            flecha.className = "mc-desp-flecha";
+            flecha.textContent = abierta ? "▲" : "▼";
+            flecha.style.cssText = "color:#1d4ed8;font-size:12px;font-weight:700;flex:0 0 auto;margin-left:8px;";
 
             const aplicar = (mostrar) => {
-                contenedorZona.style.display = mostrar ? "" : "none";
-                btn.textContent = mostrar ? "Ocultar" : "Ver";
-            };
-
-            btn.onclick = () => {
-                const nuevo = !window._zonasDespensaAbiertas[textoBase];
-                window._zonasDespensaAbiertas[textoBase] = nuevo;
-                aplicar(nuevo);
+                contenedorZona.style.display = mostrar ? "block" : "none";
+                flecha.textContent = mostrar ? "▲" : "▼";
             };
 
             tit.appendChild(spanTit);
-            tit.appendChild(btn);
+            tit.appendChild(flecha);
             aplicar(abierta);
         });
     };
@@ -2784,6 +2785,8 @@ document.addEventListener("submit",function(e){
       window._zonasDespensaAbiertas[claveZona] = oculta;
       lista.hidden = false;
       lista.style.display = oculta ? "block" : "none";
+      const fl = tit.querySelector(".mc-desp-flecha");
+      if (fl) fl.textContent = oculta ? "▲" : "▼";
     }
   }, true);
 })();
