@@ -688,7 +688,7 @@
                     Al finalizar la compra, registra el importe real (incluso repartiendo entre varios súpers). El ticket se guarda en <em>Mis carritos</em> y los productos pasan solos a tu <em>Despensa</em>.
                 </div>
             </div>
-            <iframe id="visorAyudaPdf" class="ayuda-visor" src="ayuda.pdf?v=20261223e" title="Manual de ayuda de MarketChef"></iframe>
+            <iframe id="visorAyudaPdf" class="ayuda-visor" src="ayuda.pdf?v=20261220e" title="Manual de ayuda de MarketChef"></iframe>
         </div>
     </section>
 </div>
@@ -702,10 +702,38 @@
             </div>
         </div>
         <div id="avisoDespensaPanel"></div>
+        
         <div id="listaCestaPanel"></div>
     </div>
     <div style="border-top:2px solid #e2e8f0; padding-top:10px; margin-top:10px;">
-        <button class="btn-azul" style="margin-top:0; background:#16a34a;" onclick="abrirModalFinalizarCompra()">✅ Finalizar compra y guardar ticket</button>
+        <div style="margin:6px 0 8px 0;">
+            <button type="button" onclick="toggleFormManualCesta()" style="width:100%;padding:7px 10px;border:1px dashed #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left;">➕ Añadir producto manual (no en catálogo)</button>
+            <div id="formManualCestaBox" style="display:none;margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
+                <div style="display:flex;gap:5px;margin-bottom:6px;">
+                    <input type="text" id="manualCestaNombre" placeholder="Nombre del producto..." style="flex:1;min-width:0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;">
+                    <input type="number" id="manualCestaCant" value="1" min="0.1" step="any" style="width:52px;padding:6px 4px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;text-align:center;">
+                    <select id="manualCestaUnidad" style="width:56px;padding:6px 2px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                        <option value="ud">ud</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="pack">pack</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:6px;">
+                    <select id="manualCestaSuper" style="flex:1;min-width:0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;background:#fff;">
+                        <option value="" selected>Elegir súper...</option>
+                        <option value="Ahorramas">AHO · Ahorramas</option>
+                        <option value="Alcampo">ALC · Alcampo</option>
+                        <option value="Aldi">ALD · Aldi</option>
+                        <option value="Carrefour">CAR · Carrefour</option>
+                        <option value="Dia">DIA · Dia</option>
+                        <option value="El Corte Inglés">ECI · El Corte Inglés</option>
+                        <option value="Lidl">LID · Lidl</option>
+                        <option value="Mercadona">MER · Mercadona</option>
+                        <option value="Otro supermercado">OTR · Otro súper</option>
+                    </select>
+                    <button type="button" onclick="agregarProductoManualCesta()" style="padding:6px 12px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer;">Añadir</button>
+                </div>
+            </div>
+        </div>
+        <button class="btn-azul" style="margin-top:0; background:#16a34a;" onclick="preguntarManualAntesDeFinalizar()">✅ Finalizar compra y guardar ticket</button>
         <div class="barra-cesta-acciones">
             <button type="button" onclick="enviarCestaWhatsApp()" class="btn-wa-cesta">📲 WhatsApp</button>
             <button type="button" onclick="copiarCestaTexto()" class="btn-copiar-cesta">📋 Copiar</button>
@@ -766,6 +794,7 @@
             <p><strong>3. Carácter meramente orientativo:</strong> Los precios, promociones, formatos y disponibilidad pueden variar según la tienda física, el código postal o el momento de la compra. MarketChef no garantiza la exactitud en tiempo real ni se responsabiliza de diferencias respecto al ticket final en caja.</p>
             <p><strong>4. Ausencia de vínculo comercial:</strong> MarketChef es un proyecto independiente y <strong>no mantiene relación comercial, patrocinio, afiliación ni vinculación oficial</strong> con Mercadona, Ahorramas, Dia, Carrefour, Lidl, Aldi, Alcampo, El Corte Inglés ni con Directo al Paladar. Las marcas y logotipos mencionados pertenecen a sus respectivos titulares.</p>
             <p><strong>5. Privacidad y almacenamiento local:</strong> Todos tus datos personales (despensa, carrito activo, recetas propias e historial de tickets) se guardan exclusivamente en el almacenamiento local (<code>localStorage</code>) de tu propio navegador, sin enviarse a servidores externos.</p>
+            <p><strong>6. Propiedad intelectual y derechos de autor:</strong> El código fuente, el diseño, la estructura, la interfaz y los elementos propios de <strong>MarketChef</strong> son titularidad de sus desarrolladores y están protegidos por la normativa vigente en materia de propiedad intelectual. Queda prohibida la reproducción, copia, distribución, comunicación pública o transformación, total o parcial, de esta aplicación web sin la autorización previa, expresa y por escrito de sus desarrolladores, con excepción de los contenidos de terceros mencionados en el apartado 2, que pertenecen a sus respectivos titulares.</p>
         </div>
         <div class="btn-row" style="margin-top:14px;">
             <button type="button" class="btn-azul" onclick="cerrarModalAvisoLegal()">Entendido y cerrar</button>
@@ -1173,7 +1202,7 @@
     async function cargarPrimerJsonValido(rutas) {
         for (const ruta of rutas) {
             try {
-                const res = await fetch(ruta + "?v=20261223");
+                const res = await fetch(ruta + "?v=20261220");
                 if (res.ok) return await res.json();
             } catch (e) {}
         }
@@ -1199,7 +1228,7 @@
 
     async function cargarCatalogoProgresivo() {
         try {
-            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261223");
+            const manifest = await fetchJsonConCache("datos_super/manifest.json?v=20261222");
             const entradas = manifest && manifest.supermercados ? Object.entries(manifest.supermercados) : [];
             if (!entradas.length) throw new Error("Sin manifest");
 
@@ -1215,7 +1244,7 @@
 
             entradas.sort((a, b) => (a[1].total || 99999) - (b[1].total || 99999));
             const primero = entradas[0];
-            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261223");
+            const dataIni = await fetchJsonConCache("datos_super/" + primero[1].archivo + "?v=20261222");
             if (Array.isArray(dataIni)) {
                 productos = dataIni;
                 document.getElementById("badgeSuper").textContent = productos.length;
@@ -1226,7 +1255,7 @@
             const restantes = entradas.slice(1);
             setTimeout(async () => {
                 const lotes = await Promise.all(
-                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261223").catch(() => []))
+                    restantes.map(e => fetchJsonConCache("datos_super/" + e[1].archivo + "?v=20261222").catch(() => []))
                 );
                 const extras = lotes.flat().filter(Boolean);
                 if (extras.length) {
@@ -1261,14 +1290,14 @@
             document.getElementById("contadorResultados").textContent = "Error cargando catálogo de productos.";
         }
 
-        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261223")
-            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json", "recetas_cocina.json"]));
+        const dataRec = await fetchJsonConCache("recetas_cocina_limpias.json?v=20261224b")
+            .catch(() => cargarPrimerJsonValido(["recetas_cocina_limpias.json?v=20261224b", "recetas_cocina.json"]));
         if (dataRec) {
             recetas = dataRec;
             document.getElementById("badgeRecetas").textContent = recetas.length;
             filtrarRecetas();
         } else {
-            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json.";
+            document.getElementById("contadorRecetas").textContent = "Error cargando recetas_cocina_limpias.json?v=20261224b";
         }
     }
 
@@ -1886,27 +1915,41 @@
         `;
     }
 
-    function construirHtmlItems() {
-        if (cesta.length === 0) {
-            return "<p style='color:#64748b; font-size:13px;'>Tu carrito está vacío. Añade ingredientes desde Recetas o productos desde Productos.</p>";
-        }
-        return cesta.map((item, i) => {
-            const numRecetas = item.origenes.filter(o => o.startsWith("🍲")).length;
-            let textoOrigen = "Añadido desde Productos";
-            if (item.origenes.includes("🥫 Despensa")) textoOrigen = "Alta de compra desde Despensa";
-            else if (numRecetas === 1) textoOrigen = "Utilizado en 1 receta";
-            else if (numRecetas > 1) textoOrigen = `Utilizado en ${numRecetas} recetas`;
-
-            return `
-            <div class="cesta-item">
-                <div style="flex:1; min-width:0;">
-                    <div style="font-size:13px; font-weight:700; color:#111;">${item.nombre}</div>
-                    <div style="font-size:11px; color:#64748b;">${textoOrigen}</div>
+    function preguntarManualAntesDeFinalizar() {
+        let ov = document.getElementById("mcModalPregManual");
+        if (!ov) {
+            ov = document.createElement("div");
+            ov.id = "mcModalPregManual";
+            ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+            ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:340px;width:100%;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.25);">
+                <div style="font-weight:800;font-size:15px;color:#0056b3;margin-bottom:8px;">MarketChef</div>
+                <div style="font-size:13.5px;color:#1e293b;line-height:1.45;margin-bottom:14px;">¿Quieres añadir algún producto manualmente que no esté en la lista?</div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" id="mcBtnPregManualNo" style="padding:8px 16px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:8px;font-weight:700;cursor:pointer;">No</button>
+                    <button type="button" id="mcBtnPregManualSi" style="padding:8px 16px;border:none;background:#16a34a;color:#fff;border-radius:8px;font-weight:700;cursor:pointer;">Sí</button>
                 </div>
-                <button onclick="eliminarItemCesta(${i})" title="Quitar del carrito" style="border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:6px; padding:5px 9px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">🗑️ Quitar</button>
-            </div>
-        `}).join("");
+            </div>`;
+            document.body.appendChild(ov);
+            document.getElementById("mcBtnPregManualNo").onclick = () => {
+                ov.style.display = "none";
+                abrirModalFinalizarCompra();
+            };
+            document.getElementById("mcBtnPregManualSi").onclick = () => {
+                ov.style.display = "none";
+                const box = document.getElementById("formManualCestaBox");
+                if (box) box.style.display = "block";
+                const inp = document.getElementById("manualCestaNombre");
+                if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); inp.focus(); }
+            };
+        }
+        ov.style.display = "flex";
     }
+    function toggleFormManualCesta(){const b=document.getElementById("formManualCestaBox");if(!b)return;const a=b.style.display==="none";b.style.display=a?"block":"none";if(a)document.getElementById("manualCestaNombre")?.focus();}
+    function agregarProductoManualCesta(){const iN=document.getElementById("manualCestaNombre"),iC=document.getElementById("manualCestaCant"),sU=document.getElementById("manualCestaUnidad"),sS=document.getElementById("manualCestaSuper");const nom=(iN?.value||"").trim();if(!nom){alert("Escribe el nombre del producto.");iN?.focus();return;}const cant=Math.max(0.1,parseFloat(iC?.value||"1")||1),uni=sU?.value||"ud",sup=(sS?.value||"").trim();if(!sup){alert("Elige un supermercado o selecciona OTR · Otro súper.");sS?.focus();return;}const ex=cesta.find(it=>(it.nombre||"").toLowerCase()===nom.toLowerCase()&&(it.supermercado||"")===sup);if(ex)ex.cantidad=+(Number(ex.cantidad||1)+cant).toFixed(2);else cesta.push({nombre:nom,precio:0,cantidad:cant,unidad:uni,supermercado:sup,origenes:["✍️ Manual"]});iN.value="";iC.value="1";iN.focus();if(typeof guardarCesta==="function")guardarCesta();else if(typeof actualizarCestaUI==="function")actualizarCestaUI();}
+    function ajustarCantidadCesta(idx,d){const it=cesta[idx];if(!it)return;const p=(it.unidad==="g"||it.unidad==="ml")?50:1;const n=+(Number(it.cantidad||1)+d*p).toFixed(2);if(n<=0)cesta.splice(idx,1);else it.cantidad=n;if(typeof guardarCesta==="function")guardarCesta();else if(typeof actualizarCestaUI==="function")actualizarCestaUI();}
+    function editarCantidadCestaDirecta(idx){const it=cesta[idx];if(!it)return;const v=prompt(`Cantidad para "${it.nombre}" (${it.unidad||"ud"}):`,String(it.cantidad||1));if(v===null)return;const n=parseFloat(v.replace(",","."));if(isNaN(n)||n<=0){alert("Cantidad no válida.");return;}it.cantidad=+n.toFixed(2);if(typeof guardarCesta==="function")guardarCesta();else if(typeof actualizarCestaUI==="function")actualizarCestaUI();}
+    function obtenerSiglaSuperCesta(s){if(!s)return"";const m={"Ahorramas":"AHO","Alcampo":"ALC","Aldi":"ALD","Carrefour":"CAR","Dia":"DIA","El Corte Inglés":"ECI","Lidl":"LID","Mercadona":"MER","Otro supermercado":"OTR"};return m[s]||s.slice(0,3).toUpperCase();}
+    function construirHtmlItems(){if(cesta.length===0)return"<p style='color:#64748b;font-size:13px;'>Tu carrito está vacío.</p>";return cesta.map((it,i)=>{const orig=Array.isArray(it.origenes)?it.origenes:[];const nR=orig.filter(o=>o.startsWith("🍲")).length;let tO="Productos";if(orig.includes("✍️ Manual"))tO="Manual";else if(orig.includes("🥫 Despensa"))tO="Despensa";else if(nR===1)tO="1 receta";else if(nR>1)tO=`${nR} recetas`;const sg=obtenerSiglaSuperCesta(it.supermercado);const bS=sg?`<span style="display:inline-block;background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:10px;padding:1px 5px;border-radius:4px;margin-right:4px;">${sg}</span>`:"";const cT=`${it.cantidad||1}${it.unidad&&it.unidad!=="ud"?" "+it.unidad:""}`;return`<div class="cesta-item" style="gap:6px;align-items:center;"><div style="flex:1;min-width:0;"><div onclick="alert(this.title)" title="${(it.nombre||"").replace(/"/g,"&quot;")}" style="font-size:13px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">${it.nombre}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${bS}${tO}</div></div><div style="display:flex;align-items:center;gap:3px;flex-shrink:0;"><button type="button" onclick="ajustarCantidadCesta(${i},-1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:5px;font-weight:800;cursor:pointer;padding:0;">−</button><button type="button" onclick="editarCantidadCestaDirecta(${i})" style="min-width:32px;height:24px;padding:0 5px;border:1px solid #e2e8f0;background:#fff;border-radius:5px;font-size:11.5px;font-weight:800;color:#0f172a;cursor:pointer;">${cT}</button><button type="button" onclick="ajustarCantidadCesta(${i},1)" style="width:24px;height:24px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:5px;font-weight:800;cursor:pointer;padding:0;">+</button></div><button type="button" onclick="eliminarItemCesta(${i})" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">🗑️</button></div>`;}).join("");}
 
     window.__mcCompKey = "";
     window.__mcCompHtml = "";
@@ -2034,24 +2077,56 @@
             supers.map(s => `<option value="${s}">${s}</option>`).join("") +
             `<option value="Otro supermercado">Otro supermercado</option>`;
 
-        contenedorReparto.innerHTML = cesta.map((it, idx) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 0; border-bottom:1px solid #e2e8f0;">
-                <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${it.nombre}">${it.nombre}</span>
-                <select class="select-super-item" data-idx="${idx}" style="padding:3px 6px; font-size:11px; border-radius:4px; max-width:145px;">${opcionesMini}</select>
-            </div>`).join("");
+        function renderizarListaRepartoCompra(supersPrevios = {}) {
+            contenedorReparto.innerHTML = cesta.map((it, idx) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; padding:5px 0; border-bottom:1px solid #e2e8f0;">
+                    <span onclick="alert(this.dataset.full)" data-full="${(it.nombre || "").replace(/"/g, "&quot;")}${it.cantidad ? " (" + it.cantidad + " " + (it.unidad || "ud") + ")" : ""}" style="flex:1; min-width:0; white-space:nowrap; overflow-x:auto; text-overflow:ellipsis; cursor:pointer; font-weight:600; color:#0f172a; text-decoration:underline dotted #94a3b8;" title="${(it.nombre || "").replace(/"/g, "&quot;")}">${it.nombre}</span>
+                    <select class="select-super-item" data-idx="${idx}" style="padding:3px 5px; font-size:11px; border-radius:4px; max-width:128px; flex-shrink:0;">${opcionesMini}</select>
+                    <button type="button" class="btn-quitar-item-compra" data-idx="${idx}" title="Quitar de la cesta" style="padding:3px 6px; font-size:11px; border:1px solid #fecaca; background:#fff; color:#dc2626; border-radius:4px; cursor:pointer; flex-shrink:0;">🗑️</button>
+                </div>`).join("");
+
+            contenedorReparto.querySelectorAll(".select-super-item").forEach(sel => {
+                const i = parseInt(sel.dataset.idx, 10);
+                if (supersPrevios[i]) sel.value = supersPrevios[i];
+                else if (cesta[i] && cesta[i].supermercado) sel.value = cesta[i].supermercado;
+                else if (selectPrincipal.value) sel.value = selectPrincipal.value;
+                sel.addEventListener("change", () => {
+                    const elegidos = [...new Set([...document.querySelectorAll(".select-super-item")].map(s => s.value).filter(Boolean))];
+                    selectPrincipal.value = elegidos.length === 1 ? elegidos[0] : "";
+                    renderizarVentanasTicketsCompra();
+                });
+            });
+
+            contenedorReparto.querySelectorAll(".btn-quitar-item-compra").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const idxDel = parseInt(btn.dataset.idx, 10);
+                    const prevMap = {};
+                    contenedorReparto.querySelectorAll(".select-super-item").forEach(s => {
+                        const oldIdx = parseInt(s.dataset.idx, 10);
+                        if (oldIdx < idxDel) prevMap[oldIdx] = s.value;
+                        else if (oldIdx > idxDel) prevMap[oldIdx - 1] = s.value;
+                    });
+                    cesta.splice(idxDel, 1);
+                    if (typeof guardarCesta === "function") guardarCesta();
+                    else if (typeof actualizarCestaUI === "function") actualizarCestaUI();
+                    if (cesta.length === 0) {
+                        cerrarModalCompra();
+                        alert("Has quitado todos los productos de la cesta.");
+                        return;
+                    }
+                    renderizarListaRepartoCompra(prevMap);
+                    renderizarVentanasTicketsCompra();
+                });
+            });
+        }
+        renderizarListaRepartoCompra();
+        const elegidosIni = [...new Set([...document.querySelectorAll(".select-super-item")].map(s => s.value).filter(Boolean))];
+        if (elegidosIni.length === 1) selectPrincipal.value = elegidosIni[0];
 
         selectPrincipal.onchange = () => {
-            document.querySelectorAll(".select-super-item").forEach(sel => { sel.value = selectPrincipal.value; });
+            document.querySelectorAll(".select-super-item").forEach(sel => { if (!sel.value) sel.value = selectPrincipal.value; });
             renderizarVentanasTicketsCompra();
         };
-
-        contenedorReparto.querySelectorAll(".select-super-item").forEach(sel => {
-            sel.addEventListener("change", () => {
-                const elegidos = [...new Set([...document.querySelectorAll(".select-super-item")].map(s => s.value).filter(Boolean))];
-                selectPrincipal.value = elegidos.length === 1 ? elegidos[0] : "";
-                renderizarVentanasTicketsCompra();
-            });
-        });
 
         renderizarVentanasTicketsCompra();
         cerrarPanelCesta();
@@ -2455,8 +2530,8 @@
         setTimeout(() => window.plegarZonasDespensa(), 150);
     }
 </script>
-<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261223nota"></script>
-<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261223bf"></script>
+<script id="paso2-mr" src="paso2_mis_recetas.js?v=20261221nota"></script>
+<script id="bloque2-pd" src="bloque2_productos_despensa.js?v=20261220bf"></script>
 <div id="modalAyudaTexto" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);padding:16px;box-sizing:border-box;overflow:auto;">
   <div style="max-width:720px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
@@ -3069,7 +3144,7 @@ document.addEventListener("click", function (e) {
   }, true);
 })();
 </script>
-<script src="comparar_super.js?v=20261223"></script>
+<script src="comparar_super.js?v=20261224f"></script>
 </body>
 </html>
 
@@ -3077,4 +3152,12 @@ document.addEventListener("click", function (e) {
 
 
 <script data-goatcounter="https://marketchef.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+
+
+
+
+
+
+
 

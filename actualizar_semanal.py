@@ -89,7 +89,9 @@ def actualizar_supermercados():
 def limpiar_texto_receta(txt):
     if not isinstance(txt, str):
         return txt
+    txt = re.sub(r"\bdi[cr]e[cr]to\s+al\s+paladar\b[:\-\s]*", "", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bcount\b", "", txt, flags=re.IGNORECASE)
+    for _p, _r in [(r"\btablespoons?\b", "cucharadas"), (r"\bteaspoons?\b", "cucharaditas"), (r"\bcups?\b", "tazas"), (r"\bcloves?\b", "dientes"), (r"\bpinch(?:es)?\b", "pizca"), (r"\bslices?\b", "rebanadas"), (r"\bpieces?\b", "trozos"), (r"\bcans?\b", "latas"), (r"\bsprigs?\b", "ramitas"), (r"\bleaves\b", "hojas")]: txt = re.sub(_p, _r, txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bcdtas?\.?(?=\s|$|\d)", "", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bcdas?\.?(?=\s|$|\d)", "", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bfabas\b", "fabes", txt, flags=re.IGNORECASE)

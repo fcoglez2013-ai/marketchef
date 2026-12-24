@@ -159,7 +159,7 @@ function buscarMejorProductoEnSuper(claves, sup, modo, fijado) {
   return candidatos[0];
 }
 
-let estadoComp = { modo: "", recetaId: "", recetaTitulo: "", cestaProd: [], items: [], fijados: {} };
+let estadoComp = { modo: "", recetaId: "", recetaTitulo: "", cestaProd: [], items: [], fijados: {}, excluidos: {} };
 
 function abrirModalElegirMiRecetaComp() {
   const recs = [...(typeof misRecetas !== "undefined" ? misRecetas : [])].sort((a, b) => (a.titulo || "").localeCompare(b.titulo || "", "es"));
@@ -213,7 +213,7 @@ function abrirModalElegirMiRecetaComp() {
 }
 
 function seleccionarRecetaParaComparar(r) {
-  estadoComp = { modo: "receta", recetaId: r.id, recetaTitulo: r.titulo, cestaProd: [], items: [], fijados: {} };
+  estadoComp = { modo: "receta", recetaId: r.id, recetaTitulo: r.titulo, cestaProd: [], items: [], fijados: {}, excluidos: {} };
   document.getElementById("bloqueCompOpcionesReceta").style.display = "block";
   document.getElementById("bloqueBuscadorCompProductos").style.display = "none";
   recalcularItemsDesdeRecetaComp();
@@ -256,7 +256,7 @@ function recalcularItemsDesdeRecetaComp() {
 }
 function activarModoCompProductos() {
   if (estadoComp.modo !== "productos") {
-    estadoComp = { modo: "productos", recetaId: "", recetaTitulo: "", cestaProd: [], items: [], fijados: {} };
+    estadoComp = { modo: "productos", recetaId: "", recetaTitulo: "", cestaProd: [], items: [], fijados: {}, excluidos: {} };
   }
   document.getElementById("bloqueCompOpcionesReceta").style.display = "none";
   document.getElementById("bloqueBuscadorCompProductos").style.display = "block";
@@ -307,7 +307,7 @@ function buscarProductosParaCestaComp() {
     row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border-bottom:1px solid #e2e8f0;background:#fff;font-size:12.5px;";
     const izq = document.createElement("div"); izq.style.cssText = "flex:1;min-width:0;";
     const nom = document.createElement("div"); nom.style.cssText = "font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"; nom.textContent = h.p.producto;
-    const sub = document.createElement("div"); sub.style.cssText = "font-size:11px;color:#64748b;"; sub.textContent = h.p.supermercado + " · " + h.p.precio.toFixed(2).replace(".", ",") + " €";
+    const sub = document.createElement("div"); sub.style.cssText = "font-size:11.5px;font-weight:600;color:#1e3a8a;"; sub.textContent = h.p.supermercado + " · " + h.p.precio.toFixed(2).replace(".", ",") + " €";
     izq.append(nom, sub);
     const btn = document.createElement("button"); btn.type = "button";
     btn.style.cssText = "background:#0056b3;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;";
@@ -331,45 +331,129 @@ function finalizarBusquedasCompProductos() {
 }
 function abrirCambioProductoComp(itemIdx, sup) {
   const item = estadoComp.items.find(x => x.idx === itemIdx); if (!item) return;
-  const nuc = item.claves[0] || "";
-  const prodsSup = (typeof productos !== "undefined" ? productos : [])
-    .filter(p => p && p.supermercado === sup && p.precio > 0 && !SECCIONES_PROHIBIDAS.test(normC(p.seccion || "")) && (!nuc || palabraCoincide(normC(p.producto), nuc)))
-    .sort((a, b) => a.precio - b.precio).slice(0, 45);
+  const claveFij = sup + "_" + itemIdx;
+  const todosSup = (typeof productos !== "undefined" ? productos : [])
+    .filter(p => p && p.supermercado === sup && p.precio > 0 && !SECCIONES_PROHIBIDAS.test(normC(p.seccion || "")))
+    .sort((a, b) => a.precio - b.precio);
+
   const b = document.getElementById("modalRecetaBody"); if (!b) return;
   b.replaceChildren();
-  const head = document.createElement("div"); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
-  const tit = document.createElement("h3"); tit.style.cssText = "font-size:16px;margin:0;"; tit.textContent = "🔄 Elegir en " + sup;
-  const bx = document.createElement("button"); bx.type = "button"; bx.textContent = "✕"; bx.style.cssText = "border:none;background:none;font-size:20px;cursor:pointer;"; bx.onclick = () => cerrarModalReceta();
-  head.append(tit, bx); b.appendChild(head);
-  const cont = document.createElement("div"); cont.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;";
-  prodsSup.forEach(p => {
-    const row = document.createElement("div"); row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;background:#f8fafc;";
-    row.onclick = () => { estadoComp.fijados[sup + "_" + itemIdx] = p; cerrarModalReceta(); renderizarRankingComp(); };
-    const s1 = document.createElement("span"); s1.style.cssText = "font-size:12.5px;font-weight:600;"; s1.textContent = p.producto;
-    const s2 = document.createElement("strong"); s2.style.cssText = "color:#0056b3;white-space:nowrap;"; s2.textContent = p.precio.toFixed(2).replace(".", ",") + " €";
-    row.append(s1, s2); cont.appendChild(row);
-  });
-  b.appendChild(cont); document.getElementById("modalReceta").classList.add("open");
-}
 
-function renderizarRankingComp() {
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;";
+  const tit = document.createElement("h3");
+  tit.style.cssText = "font-size:15.5px;margin:0;";
+  tit.textContent = "🔄 Elegir en " + sup;
+  const bx = document.createElement("button");
+  bx.type = "button"; bx.textContent = "✕";
+  bx.style.cssText = "border:none;background:none;font-size:20px;cursor:pointer;";
+  bx.onclick = () => cerrarModalReceta();
+  head.append(tit, bx);
+  b.appendChild(head);
+
+  const subInfo = document.createElement("div");
+  subInfo.style.cssText = "font-size:11.5px;color:#475569;margin-bottom:6px;";
+  subInfo.textContent = "Original: " + item.orig;
+  b.appendChild(subInfo);
+
+  const barra = document.createElement("div");
+  barra.style.cssText = "display:flex;gap:6px;margin-bottom:8px;";
+  const inp = document.createElement("input");
+  inp.type = "search";
+  inp.placeholder = "Buscar otro producto en " + sup + "...";
+  inp.value = item.nombreBase || item.orig || "";
+  inp.style.cssText = "flex:1;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;";
+  const btnAll = document.createElement("button");
+  btnAll.type = "button";
+  btnAll.textContent = "✕";
+  btnAll.title = "Limpiar búsqueda";
+  btnAll.style.cssText = "padding:0 10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;cursor:pointer;font-weight:700;";
+  barra.append(inp, btnAll);
+  b.appendChild(barra);
+
+  if (estadoComp.fijados[claveFij]) {
+    const btnRest = document.createElement("button");
+    btnRest.type = "button";
+    btnRest.textContent = "↩️ Restaurar selección automática en " + sup;
+    btnRest.style.cssText = "width:100%;margin-bottom:8px;padding:6px 8px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;";
+    btnRest.onclick = () => {
+      delete estadoComp.fijados[claveFij];
+      cerrarModalReceta();
+      renderizarRankingComp(sup);
+    };
+    b.appendChild(btnRest);
+  }
+
+  const cont = document.createElement("div");
+  cont.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;";
+  b.appendChild(cont);
+
+  function pintarOpciones(textoFiltro) {
+    cont.replaceChildren();
+    const palabras = normC(textoFiltro).split(/\s+/).filter(w => w.length >= 2);
+    let filtrados = todosSup;
+    if (palabras.length) {
+      filtrados = todosSup.filter(p => {
+        const np = normC(p.producto);
+        return palabras.every(w => np.includes(w));
+      });
+      if (!filtrados.length && palabras.length > 1) {
+        filtrados = todosSup.filter(p => palabras.some(w => palabraCoincide(normC(p.producto), w)));
+      }
+    }
+    const lista = filtrados.slice(0, 80);
+    if (!lista.length) {
+      const vac = document.createElement("div");
+      vac.style.cssText = "padding:14px;text-align:center;color:#64748b;font-size:12.5px;";
+      vac.textContent = "No hay coincidencias en " + sup + ". Prueba con otra palabra.";
+      cont.appendChild(vac);
+      return;
+    }
+    lista.forEach(p => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;background:#f8fafc;";
+      row.onclick = () => {
+        estadoComp.fijados[claveFij] = p;
+        cerrarModalReceta();
+        renderizarRankingComp(sup);
+      };
+      const s1 = document.createElement("span");
+      s1.style.cssText = "font-size:12.5px;font-weight:600;";
+      s1.textContent = p.producto;
+      const s2 = document.createElement("strong");
+      s2.style.cssText = "color:#0056b3;white-space:nowrap;";
+      s2.textContent = p.precio.toFixed(2).replace(".", ",") + " €";
+      row.append(s1, s2);
+      cont.appendChild(row);
+    });
+  }
+
+  inp.addEventListener("input", () => pintarOpciones(inp.value));
+  btnAll.addEventListener("click", () => { inp.value = ""; pintarOpciones(""); inp.focus(); });
+  pintarOpciones(inp.value);
+  document.getElementById("modalReceta").classList.add("open");
+}
+function renderizarRankingComp(supAbierto) {
   const cont = document.getElementById("resultadoRankingComparar"); if (!cont) return;
   cont.replaceChildren();
   const items = estadoComp.items; if (!items.length) return;
   const modo = document.getElementById("modoPrecioComparar")?.value || "envase";
   const resultados = SUPERS_COMP.map(sup => {
     let total = 0; const enc = [], fal = [];
+    if (!estadoComp.excluidos) estadoComp.excluidos = {};
+    const exclSup = items.filter(it => estadoComp.excluidos[sup + "_" + it.idx]);
     items.forEach(it => {
+      if (estadoComp.excluidos[sup + "_" + it.idx]) return;
       const fij = estadoComp.fijados[sup + "_" + it.idx];
       const m = buscarMejorProductoEnSuper(it.claves, sup, modo, fij);
       if (m) { total += m.precio; enc.push({ it, prod: m }); } else fal.push(it);
     });
-    return { sup, total, enc, fal, completo: fal.length === 0 };
+    return { sup, total, enc, fal, exclSup, completo: (fal.length === 0 && exclSup.length === 0) };
   }).filter(r => r.enc.length > 0).sort((a, b) => (b.enc.length - a.enc.length) || (a.total - b.total));
 
   const colores = (typeof coloresSuper !== "undefined") ? coloresSuper : {};
   resultados.forEach((r, pos) => {
-    const det = document.createElement("details"); det.className = "sim-card" + (pos === 0 && r.completo ? " mejor" : ""); det.style.marginBottom = "8px";
+    const det = document.createElement("details"); det.className = "sim-card" + (pos === 0 && r.completo ? " mejor" : ""); if (supAbierto && r.sup === supAbierto) det.open = true; det.style.marginBottom = "8px";
     const sum = document.createElement("summary"); sum.className = "sim-cabecera"; sum.style.cssText = "cursor:pointer;list-style:none;";
     const izq = document.createElement("span");
     const st = document.createElement("strong"); st.style.color = colores[r.sup] || "#0f172a"; st.textContent = (pos + 1) + ". " + r.sup + " ";
@@ -384,16 +468,34 @@ function renderizarRankingComp() {
       det.appendChild(av);
     }
     const desg = document.createElement("div"); desg.className = "desglose-super";
+    if (r.exclSup && r.exclSup.length) {
+      const rec = document.createElement("button");
+      rec.type = "button";
+      rec.textContent = "↩️ Recuperar " + r.exclSup.length + " quitado(s) en " + r.sup;
+      rec.style.cssText = "width:100%;margin-bottom:6px;padding:4px 8px;border:1px dashed #94a3b8;background:#f8fafc;color:#334155;border-radius:6px;font-size:11px;cursor:pointer;";
+      rec.onclick = () => { r.exclSup.forEach(it => delete estadoComp.excluidos[r.sup + "_" + it.idx]); renderizarRankingComp(r.sup); };
+      desg.appendChild(rec);
+    }
     r.enc.forEach(e => {
       const ln = document.createElement("div"); ln.className = "desglose-linea"; ln.style.cssText = "align-items:flex-start;padding:5px 0;border-bottom:1px dashed #e2e8f0;gap:6px;";
       const d1 = document.createElement("div"); d1.style.cssText = "flex:1;min-width:0;";
       const t1 = document.createElement("div"); t1.style.fontWeight = "700"; t1.textContent = e.prod.producto;
-      const t2 = document.createElement("div"); t2.style.cssText = "font-size:11px;color:#64748b;"; t2.textContent = "Buscado: " + e.it.orig;
+      const t2 = document.createElement("div"); t2.style.cssText = "font-size:11.5px;font-weight:600;color:#1e3a8a;"; t2.textContent = "Buscado: " + e.it.orig;
       d1.append(t1, t2);
       const d2 = document.createElement("div"); d2.style.textAlign = "right";
       const pr = document.createElement("div"); pr.style.fontWeight = "800"; pr.textContent = e.prod.precio.toFixed(2).replace(".", ",") + " €";
       const bc = document.createElement("button"); bc.type = "button"; bc.textContent = "🔄 Cambiar"; bc.style.cssText = "margin-top:2px;font-size:10.5px;padding:2px 6px;border:1px solid #cbd5e1;background:#fff;color:#1d4ed8;border-radius:4px;cursor:pointer;"; bc.onclick = () => abrirCambioProductoComp(e.it.idx, r.sup);
-      d2.append(pr, bc); ln.append(d1, d2); desg.appendChild(ln);
+      const filaBtns = document.createElement("div");
+      filaBtns.style.cssText = "display:flex;gap:4px;justify-content:flex-end;margin-top:2px;";
+      bc.style.marginTop = "0";
+      const bd = document.createElement("button");
+      bd.type = "button";
+      bd.textContent = "🗑️";
+      bd.title = "Quitar de " + r.sup;
+      bd.style.cssText = "font-size:10.5px;padding:2px 6px;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:4px;cursor:pointer;";
+      bd.onclick = () => { if (!estadoComp.excluidos) estadoComp.excluidos = {}; estadoComp.excluidos[r.sup + "_" + e.it.idx] = true; renderizarRankingComp(r.sup); };
+      filaBtns.append(bc, bd);
+      d2.append(pr, filaBtns); ln.append(d1, d2); desg.appendChild(ln);
     });
     det.appendChild(desg); cont.appendChild(det);
   });
@@ -437,7 +539,7 @@ function refrescarSelectorCestasComp(idSel = "") {
 
 function abrirModalGuardarCestaComp() {
   if (!estadoComp.cestaProd || !estadoComp.cestaProd.length) {
-    alert("Primero crea una cesta en Por productos para poder guardarla.");
+    alert("Guardar cesta solo está disponible para listas creadas en Por productos (tus recetas ya se conservan en Mis recetas).\n\nPulsa Por productos, añade artículos a la cesta y podrás guardarla con nombre.");
     return;
   }
   const b = document.getElementById("modalRecetaBody");
@@ -488,7 +590,7 @@ document.getElementById("selCestaGuardadaComp")?.addEventListener("change", e =>
   if (!id) return;
   const c = leerCestasGuardadasComp().find(x => String(x.id) === String(id));
   if (!c) return;
-  estadoComp = { modo: "productos", recetaId: "", recetaTitulo: "", cestaProd: JSON.parse(JSON.stringify(c.productos || [])), items: [], fijados: {} };
+  estadoComp = { modo: "productos", recetaId: "", recetaTitulo: "", cestaProd: JSON.parse(JSON.stringify(c.productos || [])), items: [], fijados: {}, excluidos: {} };
   document.getElementById("bloqueCompOpcionesReceta").style.display = "none";
   actualizarContadorCestaComp();
   finalizarBusquedasCompProductos();
@@ -570,3 +672,7 @@ document.addEventListener("click", e => {
     document.body.classList.toggle("en-comparar-super", tabBtn.dataset.tab === "comparar-super");
   }
 });
+
+
+
+
