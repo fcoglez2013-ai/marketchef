@@ -67,8 +67,8 @@ REEMPLAZOS_VERBOS = {
 
 def limpiar_ingrediente(txt):
     t = re.sub(r"(\d)([a-zA-Z])", r"\1 \2", str(txt))
-    t = re.sub(r"\bteaspoons?\b", "cdta.", t, flags=re.IGNORECASE)
-    t = re.sub(r"\btablespoons?\b", "cda.", t, flags=re.IGNORECASE)
+    t = re.sub(r"\bteaspoons?\b", "cucharadita", t, flags=re.IGNORECASE)
+    t = re.sub(r"\btablespoons?\b", "cucharada", t, flags=re.IGNORECASE)
     t = re.sub(r"\bcups?\b", "taza", t, flags=re.IGNORECASE)
     t = re.sub(r"\bgrams?\b", "g", t, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", t).strip()
