@@ -138,9 +138,70 @@ if (typeof window.abrirModalMiReceta === "function" && !window._origAbrirModalMi
 if (typeof window.cocinarMiReceta === "function" && !window._origCocinarMiReceta) {
   window._origCocinarMiReceta = window.cocinarMiReceta;
   window.cocinarMiReceta = function (id) {
-    const ok = confirm("Se restarán los ingredientes de esta receta de tu Despensa.\n\nPulsa Aceptar para continuar o Cancelar para volver.");
-    if (!ok) return;
-    return window._origCocinarMiReceta.apply(this, arguments);
+    const r = (typeof misRecetas !== "undefined" ? misRecetas : []).find(m => m.id === id);
+    if (!r) return;
+    const modal = document.getElementById("modalReceta");
+    const body = document.getElementById("modalRecetaBody");
+    if (!modal || !body) {
+      window._origCocinarMiReceta.call(this, id);
+      return;
+    }
+
+    const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtPaso = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    const ingsHtml = (r.ingredientes || []).map(ing => {
+      const txt = typeof ing === "string" ? ing : (ing.original || ing.producto_busqueda || "");
+      return `<li>${esc(txt)}</li>`;
+    }).join("") || "<li>Sin ingredientes registrados</li>";
+
+    const pasosRaw = r.pasos || r.preparacion || "";
+    const pasosArr = Array.isArray(pasosRaw)
+      ? pasosRaw.filter(Boolean)
+      : String(pasosRaw).split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const pasosHtml = pasosArr.length
+      ? `<ol style="padding-left:20px;margin:6px 0 0 0;line-height:1.5;">${pasosArr.map(p => `<li style="margin-bottom:6px;">${fmtPaso(p)}</li>`).join("")}</ol>`
+      : `<p style="color:#64748b;font-size:13px;margin:6px 0 0 0;">Sin pasos detallados.</p>`;
+
+    const urlOrigen = r.url || r.url_origen || "";
+    const enlaceOrigen = urlOrigen
+      ? `<a href="${esc(urlOrigen)}" target="_blank" rel="noopener noreferrer" class="btn-add" style="display:block;text-align:center;text-decoration:none;color:#0056b3;border-color:#bfdbfe;background:#eff6ff;margin:10px 0;">🌐 Ver receta en Directo al Paladar ↗</a>`
+      : "";
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">
+        <button type="button" id="btnModalCocinarSi" class="btn-azul" style="flex:1;margin-top:0;padding:8px 10px;background:#0056b3;color:#ffffff;font-weight:700;font-size:13px;">🍲 Cocinar Sí</button>
+        <button type="button" id="btnModalCocinarNo" style="flex:1;padding:8px 10px;background:#facc15;color:#1e293b;border:1px solid #eab308;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">Cocinar No</button>
+        <button type="button" onclick="cerrarModalReceta()" style="border:none;background:none;font-size:20px;cursor:pointer;line-height:1;padding:2px 4px;flex-shrink:0;" title="Cerrar">✕</button>
+      </div>
+      <div style="margin-bottom:8px;">
+        <span style="display:inline-block;background:#eef4ff;color:#1e3a8a;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px;">${esc(r.categoria || "Varios")}</span>
+        <h2 style="font-size:17px;line-height:1.3;margin:0;color:#0f172a;">${esc(r.titulo)}</h2>
+      </div>
+      ${enlaceOrigen}
+      <h3 style="font-size:14px;color:#0056b3;margin:12px 0 4px 0;">🛒 Ingredientes</h3>
+      <ul style="padding-left:18px;margin:0 0 12px 0;font-size:13.5px;line-height:1.45;">${ingsHtml}</ul>
+      <h3 style="font-size:14px;color:#0056b3;margin:10px 0 4px 0;">👩‍🍳 Preparación</h3>
+      <div style="font-size:13.5px;color:#1e293b;">${pasosHtml}</div>
+    `;
+
+    modal.classList.add("open");
+    modal.scrollTop = 0;
+    body.scrollTop = 0;
+
+    document.getElementById("btnModalCocinarNo").onclick = () => {
+      cerrarModalReceta();
+    };
+    document.getElementById("btnModalCocinarSi").onclick = () => {
+      const lanzarDescuento = () => {
+        cerrarModalReceta();
+        window._origCocinarMiReceta.call(window, id);
+      };
+      if (typeof window.mcConfirmar === "function") {
+        window.mcConfirmar("¿Quieres cocinar esta receta y descontar sus ingredientes de la despensa?", lanzarDescuento);
+      } else {
+        lanzarDescuento();
+      }
+    };
   };
 }
 
